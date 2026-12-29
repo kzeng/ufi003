@@ -1,6 +1,6 @@
 # Publish only the source and documentation listed here.
 # The workspace also contains entire eMMC images, account recovery data,
-# device photos, drivers, firmware, logs and bundles with a local SSH pin.
+# other device photos, drivers, firmware, logs and bundles with a local SSH pin.
 /*
 !/.gitignore
 !/.gitattributes
@@ -28,3 +28,63 @@ __pycache__/
 !/docs/02-system.md
 !/docs/03-network.md
 !/docs/04-reference.md
+
+# On-board provisioning service, phone UI, tests, installer and documentation.
+!/docs/05-portal.md
+!/portal/
+/portal/*
+!/portal/*.go
+!/portal/go.mod
+!/portal/ufi003-portal.service
+!/portal/Install-Windows.cmd
+!/portal/manage.sh
+!/portal/deploy.py
+!/portal/package.py
+!/portal/web/
+/portal/web/*
+!/portal/web/index.html
+!/portal/web/app.js
+!/portal/web/style.css
+!/portal/web_test.js
+
+# Original board photographs used in README.
+!/1.jpg
+!/2.jpg
+!/3.jpg
+
+# Reproducibility metadata only. Keep third-party binaries & device data local.
+!/docs/06-repository.md
+!/docs/07-panel.md
+!/docs/partition-map.csv
+!/UFI003_MB_V02/
+/UFI003_MB_V02/*
+!/UFI003_MB_V02/SOURCES.tsv
+!/Qualcomm-QDLoader-9008-2.1.1.0/
+/Qualcomm-QDLoader-9008-2.1.1.0/*
+!/Qualcomm-QDLoader-9008-2.1.1.0/SHA256SUMS.txt
+!/UFI003_MB_V02/materials.py
+
+# Panel source only. No release archives, host pins, tokens or runtime data.
+!/panel/
+/panel/*
+!/panel/go.mod
+!/panel/*.go
+!/panel/package.py
+!/panel/usb.py
+!/panel/Open-USB.cmd
+!/panel/web/
+/panel/web/*
+!/panel/web/index.html
+!/panel/web/style.css
+!/panel/web/app.js
+!/panel/setup/
+/panel/setup/*
+!/panel/setup/install.sh
+!/panel/setup/tunnel.sh
+!/panel/setup/cloud.sh
+!/panel/setup/ufi003-panel.service
+!/panel/setup/ufi003-console.service
+!/panel/setup/ufi003-frpc.service
+!/panel/setup/ufi003-caddy.service
+!/panel/setup/Caddyfile
+!/panel/setup/nginx.conf

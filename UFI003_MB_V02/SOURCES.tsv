@@ -1,0 +1,23 @@
+file	bytes	sha256	check	upstream
+Debian-13.1-14/rootfs.img.xz	124527172	e9c3759ced5f8f971d1ee351d9cd11c88134422214105ab79971f51f87d11fdf	GitHub release SHA-256 + size	https://github.com/KyonLi/ufi003-debian/releases/download/13.1-14/rootfs.img.xz
+Debian-13.1-14/boot-no-modem.img	20334592	e3699330ed4c8d6b6b7d47b8613b27983e16f87d4377bddf1cba07c833714c84	GitHub release SHA-256 + size	https://github.com/KyonLi/ufi003-debian/releases/download/13.1-14/boot-no-modem.img
+Debian-13.1-14/boot.img	20334592	874628988a083f3733e3061cc84c5717ce8e3e61d7b081bf068d03432080158c	GitHub release SHA-256 + size	https://github.com/KyonLi/ufi003-debian/releases/download/13.1-14/boot.img
+Debian-13.1-14/emmc_appsboot-test-signed.mbn	275808	7a7234aa2d35f10e393469c7fb495ccba6f276029e0d1dc3502d50d6c4650d83	GitHub release SHA-256 + size	https://github.com/KyonLi/ufi003-debian/releases/download/13.1-14/emmc_appsboot-test-signed.mbn
+Windows/edl-ng-windows-x64-v1.6.0.zip	3400267	8b935fa5525b9faaccba2640a7721053c2dfd39b02211bd7c938ccd635eeb413	GitHub release SHA-256 + size	https://github.com/strongtz/edl-ng/releases/download/v1.6.0/edl-ng-windows-x64.zip
+Debian-13.1-14/README.md	650	e5d96fb567fbe6b328b6a1e46923bba1ae754a9c4c28b37de6868e94dc4fe6ce	local SHA-256	https://raw.githubusercontent.com/KyonLi/ufi003-debian/13.1-14/README.md
+Debian-13.1-14/release.json	10460	174b4892186e734f4de9beb081ab6fab07ac02741cf45940109ca0f21638339f	local SHA-256	https://api.github.com/repos/KyonLi/ufi003-debian/releases/tags/13.1-14
+Firehose/007050e100000000_394a2e47cf830150_fhprg_peek.bin	97972	53f193500c03248f0d671ab57bfe9ca8a42967e97f28403294b4b3f854075aca	Git blob a535cbbf2f93bf035f2b20915e416b0cab1ccb29	https://raw.githubusercontent.com/bkerler/Loaders/f0cbefa9d77fd8bfa26b7ec015e1f42e2a0d6f2b/qualcomm/factory/msm8916/007050e100000000_394a2e47cf830150_fhprg_peek.bin
+Docs/rootfs-build.sh.txt	2152	1d993445265315867f2ed4c4ec3d01daa5cc524fcfd0c2efb67aeaa262691b24	local SHA-256	https://raw.githubusercontent.com/KyonLi/ufi003-debian/13.1-14/rootfs/build.sh
+Docs/build.yml.txt	1588	9cae9c2148ee3d26301b49528c1b275781b9b92de929e82eaeb8847b1f64b431	local SHA-256	https://raw.githubusercontent.com/KyonLi/ufi003-debian/13.1-14/.github/workflows/build.yml
+Docs/edl-ng-release.json	19156	f9aad48e78c712d3bddd54432302bb1ccdf4a14f877aaefa047834895cf99eb6	local SHA-256	https://api.github.com/repos/strongtz/edl-ng/releases/tags/v1.6.0
+Docs/ufi003-debian-source.zip	28126222	0097ccb5e915f16adfb96526d8522e48b32cef4d6ec2227fa9835980285ec1fa	Git archive commit ID + local SHA-256	https://codeload.github.com/KyonLi/ufi003-debian/zip/refs/tags/13.1-14
+Windows/platform-tools_r37.0.4-win.zip	8186951	03970b47fa3fa4115287c1ed1a47226bbee4d7af467abf42b31ddcdbac02722a	Google repository2-3.xml SHA-1 + size	https://dl.google.com/android/repository/platform-tools_r37.0.4-win.zip
+Docs/rootfs-chroot.sh.txt	2102	d3b6bda63102a588c02508f0f984166ba520e6385f73c85f0ad924afc54c6c17	local SHA-256	https://github.com/KyonLi/ufi003-debian/blob/13.1-14/rootfs/chroot.sh
+Docs/aboot-build.sh.txt	567	c3136d55eb64363d069e0bfeaae6928979a9576b5cdeebb05f504f8cdb32f776	local SHA-256	https://github.com/KyonLi/ufi003-debian/blob/13.1-14/aboot/build.sh
+Docs/ufi003.patch.txt	1199	49aa1a78f6055b673b93ee29bd0f5ea46b19b203b0e2f81f585dfef21dc5fe7a	local SHA-256	https://github.com/KyonLi/ufi003-debian/blob/13.1-14/aboot/ufi003.patch
+Docs/DeviceTree/msm8916-thwc-ufi003-no-modem.dts	64441	d3f4d75a3fdc25491bb24a59f8d51d4266915953d51b58534b8e145256dd989a	local SHA-256	https://github.com/KyonLi/ufi003-kernel/blob/93a71ee9468dd8d47a9e082e5d818608f08712e3/arch/arm64/boot/dts/qcom/msm8916-thwc-ufi003-no-modem.dts
+Docs/DeviceTree/msm8916-thwc-ufi003.dts	992	43d55a2e6caad3d8396fad4db8807f3145ba74a3aa9b88953c61af2904b6cc3b	local SHA-256	https://github.com/KyonLi/ufi003-kernel/blob/93a71ee9468dd8d47a9e082e5d818608f08712e3/arch/arm64/boot/dts/qcom/msm8916-thwc-ufi003.dts
+Docs/DeviceTree/msm8916-ufi003.dtsi	2248	fc05193e3fb510ad7c079e36c25ff9d858414cf2214c28185f2562d1c4bb7611	local SHA-256	https://github.com/KyonLi/ufi003-kernel/blob/93a71ee9468dd8d47a9e082e5d818608f08712e3/arch/arm64/boot/dts/qcom/msm8916-ufi003.dtsi
+Docs/lk2nd-21.0-README.md	4486	4439adc4800ad0196cce2aa5880b26578acf8572e947297d87b6042d137384b3	local SHA-256	https://github.com/msm8916-mainline/lk2nd/blob/21.0/README.md
+Docs/lk2nd-21.0-fastboot.md	646	e3ea0efd084c54880f9d140c29cc52fe88a3788343d76232993db0592d2c9404	local SHA-256	https://github.com/msm8916-mainline/lk2nd/blob/21.0/Documentation/fastboot.md
+Docs/lk2nd-21.0-boot.md	2936	5e5eaa9b754c97ed760412909c8ce9e830228fe6960e0cdc4d4dfaf99939c680	local SHA-256	https://github.com/msm8916-mainline/lk2nd/blob/21.0/Documentation/boot.md

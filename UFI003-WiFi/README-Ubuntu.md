@@ -1,5 +1,7 @@
 # UFI003 工具箱 · Ubuntu 22.04
 
+> 本页描述旧的 USB 配网菜单。若已安装 [板端自动配网服务](../docs/05-portal.md)，手机可直接配网。使用旧菜单前先在板上运行 `sudo /usr/local/sbin/ufi003-manage pause`，完成后运行 `sudo /usr/local/sbin/ufi003-manage resume`。
+
 在 Ubuntu 电脑的终端运行，板子继续使用 Debian。工具使用系统 Python 3、Bash、OpenSSH 客户端和 iproute2，无需 pip。配网时不需要电脑先联网，也不需要在 Ubuntu 端用 sudo 运行启动器。若精简系统缺少组件，可在有网络时执行 `sudo apt install python3 bash openssh-client iproute2`。
 
 ## 打开工具箱
@@ -35,6 +37,8 @@ python3 ufi003.py --usb
 | `python3 ufi003.py --pair` | 仅在没有绑定时人工核对主机公钥 |
 
 ## 恢复与排查
+
+启用方案 B 时，板端服务会在已保存网络不可用时自动开热点并定期重连。以下手动恢复步骤适用于只使用旧工具或已暂停服务的情况。
 
 - 选 3 恢复原热点及其自动启动，保留家庭配置。换路由器或改密码时选 4，输入 YES 忘记本工具创建的家庭配置，再重新运行选 1。
 - 首次连接失败会尝试恢复热点。意外断电或强制关闭终端可能中断恢复。可通过 USB 重开工具选 3，或登录板子执行 `sudo nmcli connection up id hotspot ifname wlan0` 临时恢复。

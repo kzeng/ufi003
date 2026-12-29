@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#edf4ef">
+<title>UFI003 · 无线配网</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<symbol id="lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M12 14v3"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="reload" viewBox="0 0 24 24"><path d="M20.5 10a8.5 8.5 0 1 0-.9 6M21 4v6h-6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c5-10 15-10 20 0-5 10-15 10-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+<main>
+<header><b class="brand"><i></i> UFI003</b><span class="mode" id="mode">配网热点</span></header>
+<section class="hero">
+<div><h1>连接 Wi-Fi</h1><p>为小主机选择一个无线网络</p></div>
+<svg class="board" viewBox="0 0 160 126" aria-hidden="true" fill="none">
+<ellipse cx="78" cy="104" rx="57" ry="10" fill="#d6e8df"/>
+<g stroke-linejoin="round" stroke-width="1.5" stroke="#15554d">
+<path fill="#8da8a0" d="m9 79 43-25 27 15v8L36 102 9 87Z"/>
+<path fill="#fbfffa" d="m9 79 43-25 27 15-43 25Z"/>
+<path fill="#779a8f" stroke="none" d="m22 78 7-4 6 3-7 4zm12 7 7-4 6 3-7 4z"/>
+<path fill="#0c6758" d="M37 64v9q0 3 4 5l44 25q4 2 8 0l55-32q3-1 3-5v-9Z"/>
+<path fill="#238b75" d="m40 60 53-31q4-2 9 0l45 25q8 4 0 9L93 94q-4 2-8 0L40 69q-7-4 0-9Z"/>
+<g stroke="#9fd3ab" stroke-width="1.3"><path d="m46 64 46-26 10 6 6-4 9 5m-60 25 14 8 9-5m11 15 11-6-7-4m12-3 24-14-12-7"/><path d="m74 51 8 5m-16 0 7 4m41 9 8 4"/></g>
+<path fill="#163d39" d="m65 64 26-15 25 14v5L90 83 65 69Z"/>
+<path fill="#285753" d="m65 64 26-15 25 14-26 15Z"/>
+<path stroke="#fbd08a" stroke-width="3" d="m58 62 6-3m18 21 5 3m11-39 6 3m11 3 5 3m-15 27 7-4"/>
+<path stroke="#d5f3d9" stroke-width="2" d="m80 64 11-6 7 4m-12 6 12-6"/>
+</g>
+<circle cx="132" cy="57" r="7" fill="#a7f9d5" opacity=".45"/><circle cx="132" cy="57" r="3.5" fill="#ddffbc"/>
+<g stroke="#0a7964" stroke-width="4.5" stroke-linecap="round"><path d="M109 16q19-16 39 0" opacity=".4"/><path d="M116 24q12-10 25 0" opacity=".7"/><path d="M123 32q6-5 11 0"/></g><circle cx="128.5" cy="40" r="2.7" fill="#0a7964"/>
+</svg>
+</section>
+<div id="notice" role="status" hidden></div>
+<div class="section"><h2>附近的网络</h2><button class="text" id="refresh"><svg><use href="#reload"/></svg>刷新</button></div>
+<div class="list">
+<div id="nets" aria-live="polite"><p class="empty">正在查找网络…</p></div>
+<button class="row add" id="manual"><svg><use href="#plus"/></svg>手动输入网络名称<svg class="chev"><use href="#arrow"/></svg></button>
+</div>
+<p class="hint">请选择 WPA2 个人网络，建议使用 2.4 GHz。</p>
+<details><summary>找不到网络？</summary>
+<p>请靠近路由器并打开 2.4 GHz。若热点模式限制了扫描，可以短暂关闭配网热点再扫描。</p>
+<p>页面空闲 30 秒后，小主机会定期尝试连接已保存的网络。切换时热点会断开。</p>
+<button class="text" id="rescan">断开热点并重新扫描</button>
+<button class="text" id="retry">重试已保存的网络</button>
+</details>
+<footer>ufi003-node <span>·</span> 192.168.4.1</footer>
+</main>
+<dialog id="sheet" aria-labelledby="title">
+<form id="entry">
+<button type="button" id="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
+<div class="handle"></div>
+<h2 id="title">连接网络</h2>
+<div id="fields">
+<label for="ssid" id="ssidLabel">网络名称</label><input id="ssid" maxlength="32" autocomplete="off" placeholder="输入 Wi-Fi 名称">
+<label for="pass">Wi-Fi 密码</label>
+<div class="secret"><input id="pass" type="password" autocomplete="off" maxlength="63" placeholder="请输入路由器密码" autocapitalize="none" spellcheck="false"><button type="button" id="show" aria-label="显示密码" aria-pressed="false"><svg><use href="#eye"/></svg></button></div>
+</div>
+<p id="explain"></p><p id="error" role="alert"></p>
+<button type="submit" class="primary" id="submit">保存并连接</button>
+</form>
+</dialog>
+</body></html>

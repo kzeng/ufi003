@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UFI003 · 设备管理</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+<symbol id="chip" viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" rx="5"/><path d="M11 2v4m5-4v4m5-4v4m9 5h-4m4 5h-4m4 5h-4M11 26v4m5-4v4m5-4v4M2 11h4m-4 5h4m-4 5h4M12 12v5a4 4 0 008 0v-5"/></symbol>
+<symbol id="term" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+<symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></symbol>
+</defs></svg>
+<header><div class="wrap bar"><div class="brand"><svg><use href="#chip"/></svg>UFI003</div>
+<nav id="nav" hidden><button id="dash" aria-pressed="true">仪表盘</button><button id="ctrl" aria-pressed="false">控制面板</button></nav>
+<button class="quiet" id="logout" hidden>退出登录</button></div></header>
+<main class="wrap">
+<p id="notice" role="status" hidden></p>
+<form id="login" class="card" hidden><svg><use href="#chip"/></svg><h1>登录小主机</h1><p>输入设备管理密钥，查看运行状态并管理任务。</p>
+<label>管理密钥<input id="key" type="password" required maxlength="64" autocomplete="current-password"></label>
+<button class="primary">登录</button><small>请使用独立管理密钥，SSH 密码仅在终端中使用。</small></form>
+<div id="app" hidden>
+<section class="head"><div><div class="meta"><i></i><span id="status">正在读取</span><span id="age"></span></div>
+<h1 id="host">UFI003</h1><p id="system"></p></div>
+<div class="actions"><button id="refresh">刷新</button><a href="/console/" target="_blank" rel="noopener" class="primary" id="open"><svg><use href="#term"/></svg>打开终端</a></div></section>
+<section id="overview">
+<div class="grid">
+<article class="card cpu"><h2>处理器 <small id="clock"></small></h2>
+<div class="value" id="cpu"></div>
+<svg id="trace" viewBox="0 0 320 64" preserveAspectRatio="none" role="img" aria-label="CPU 使用率最近两分钟"><path d="M0 12H320M0 34H320M0 56H320"/><polyline id="line"/></svg>
+<div class="between"><small>最近 2 分钟</small><small>5 秒采样</small></div></article>
+<article class="card"><h2>内存 <small id="memPct"></small></h2><div class="value" id="mem"></div><progress id="ram" max="100"></progress><p id="available"></p><small id="swap"></small></article>
+<article class="card"><h2>根分区 <small id="diskPct"></small></h2><div class="value" id="disk"></div><progress id="space" max="100"></progress><p id="storage"></p><small id="boot"></small></article>
+</div>
+<div class="grid detail"><article class="card board"><h2>板载温度 <small>MSM8916</small></h2>
+<svg class="pcb" viewBox="0 0 310 96" aria-label="UFI003 芯片示意图">
+<path class="usb" d="M2 24H52V72H2Z"/><path class="base" d="M46 14Q46 4 56 4H293Q307 4 307 17V79Q307 92 293 92H56Q46 92 46 82Z"/>
+<path class="circuit" d="M47 26H81L92 37H133M47 33H77L88 44H145M48 67H85L94 58H137M48 75H89L100 64H137M187 28H209L224 13H260M188 38H213L227 24H306M186 48H241L266 73H306M188 56H237L262 81H306M189 64H218L242 89M114 4V18L122 26V47M66 4V13L79 26"/>
+<rect x="127" y="16" width="65" height="65" rx="5"/><rect x="78" y="29" width="32" height="38" rx="4"/><rect x="260" y="31" width="31" height="27" rx="4"/>
+<g class="pads"><circle cx="57" cy="14" r="4"/><circle cx="296" cy="14" r="4"/><circle cx="57" cy="81" r="4"/><circle cx="296" cy="81" r="4"/></g>
+<text id="hot" x="160" y="54" text-anchor="middle">—</text></svg>
+<div id="temps"></div></article>
+<article class="card basic"><h2>系统与硬件 <small>ARM64</small></h2><div id="facts"></div></article>
+<article class="card"><h2>网络与时钟</h2><div id="links"></div></article></div>
+<div class="grid lower"><article class="card"><h2>进程 <small id="processCount"></small></h2><div class="scroll"><table><thead><tr><th>进程名</th><th>PID</th><th>常驻内存</th></tr></thead><tbody id="proc"></tbody></table></div></article>
+<article class="card"><h2>计划任务 <button id="manage">管理任务</button></h2><div id="summary"></div></article></div>
+</section>
+<section id="control" hidden>
+<div class="card"><h2>计划任务 <button id="add" class="primary">＋ 新建任务</button></h2>
+<p id="sync"></p><div id="tasks"></div></div>
+<div class="grid lower"><article class="card"><h2>SSH 终端</h2><p>打开独立窗口，以 Debian 用户 user 登录。退出时输入 exit。</p><button id="terminal"><svg><use href="#term"/></svg>新建会话</button></article>
+<article class="card"><h2>设备电源</h2><p>重启会关闭所有终端并中断网络，请先保存工作。</p><button class="danger" id="reboot"><svg><use href="#power"/></svg>重启小主机</button></article></div>
+</section>
+<footer><span>UFI003_MB_V02</span><span id="updated"></span></footer></div>
+</main>
+<dialog id="editor"><form id="edit"><h2 id="title">新建任务</h2>
+<label>任务名称<input id="name" required maxlength="32" placeholder="例如，每日健康检查"></label>
+<label>操作<select id="action"><option value="health">记录健康状态</option><option value="reboot">重启小主机</option></select></label>
+<div class="between"><label>重复<select id="day"></select></label><label>北京时间<input id="at" type="time" required></label></div>
+<label class="check"><input id="enabled" type="checkbox" checked>启用任务</label>
+<p id="formerror" role="alert"></p><div class="actions"><button type="button" id="cancel">取消</button><button class="primary">保存任务</button></div></form></dialog>
+</body></html>

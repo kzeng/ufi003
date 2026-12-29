@@ -1,0 +1,22 @@
+[Unit]
+Description=UFI003 local SSH terminal
+After=ssh.service
+Wants=ssh.service
+
+[Service]
+User=ufi-panel
+Group=ufi-panel
+RuntimeDirectory=ufi003-console
+RuntimeDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/local/lib/ufi003-panel/ttyd -i /run/ufi003-console/ttyd.sock -b /console -W -O -m 2 -- /usr/bin/ssh -F /dev/null -tt -o UserKnownHostsFile=/etc/ufi003-panel/ssh_hosts -o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 -o IdentityAgent=none -o PreferredAuthentications=password -o ClearAllForwardings=yes -o EscapeChar=none -o ConnectTimeout=6 user@127.0.0.1
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+ProtectSystem=strict
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

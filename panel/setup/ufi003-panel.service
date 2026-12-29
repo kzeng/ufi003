@@ -1,0 +1,22 @@
+[Unit]
+Description=UFI003 board management
+After=local-fs.target
+Wants=ufi003-console.service
+
+[Service]
+User=ufi-panel
+Group=ufi-panel
+Environment=TZ=Asia/Shanghai GOMEMLIMIT=24MiB GOMAXPROCS=2
+ExecStart=/usr/local/lib/ufi003-panel/ufi003-panel
+Restart=on-failure
+RestartSec=4s
+StateDirectory=ufi003-panel
+StateDirectoryMode=0700
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+UMask=0077
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

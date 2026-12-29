@@ -1,0 +1,20 @@
+[Unit]
+Description=UFI003 private frp tunnel
+After=network.target
+ConditionPathExists=/etc/ufi003-tunnel/frpc.toml
+
+[Service]
+User=ufi-tunnel
+Group=ufi-tunnel
+ExecStart=/usr/local/lib/ufi003-panel/frpc -c /etc/ufi003-tunnel/frpc.toml
+Restart=always
+RestartSec=15s
+Environment=GOMEMLIMIT=32MiB GOMAXPROCS=2
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

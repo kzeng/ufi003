@@ -7,6 +7,9 @@ die() { echo "$*" >&2; exit 1; }
 nm() { nmcli --colors no "$@"; }
 home=ufi003-home
 [[ $EUID == 0 ]] || die '需要 sudo 权限。'
+if systemctl is-active --quiet ufi003-portal.service; then
+    die '手机配网服务正在管理 wlan0。请先通过 USB 执行 sudo ufi003-manage pause，维护结束后运行 sudo ufi003-manage resume。'
+fi
 umask 077
 exec 9>/run/ufi003-wifi.lock
 flock -n 9 || die '已有一个配置窗口正在运行。'

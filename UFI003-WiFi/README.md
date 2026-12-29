@@ -1,5 +1,7 @@
 # UFI003 家庭 WiFi 设置 · Windows
 
+> 本页描述旧的 USB 配网菜单。若已安装 [板端自动配网服务](../docs/05-portal.md)，手机可直接配网。使用旧菜单前先在板上运行 `sudo /usr/local/sbin/ufi003-manage pause`，完成后运行 `sudo /usr/local/sbin/ufi003-manage resume`。
+
 适用这块运行 Debian 12 的 UFI003。整个文件夹可以复制，保留同目录的 Setup-WiFi.cmd、wifi.sh 和 known_hosts。使用 Windows 自带的 OpenSSH 客户端，无需管理员权限。工具会核对板子的 SSH 主机密钥，脚本在板端执行前会先通过 bash -n 检查。
 
 > GitHub 仓库未附带 known_hosts。Windows 启动器校验原板公钥文件的摘要，请从原工具目录原样复制该文件。其他设备可参考 [Ubuntu 的首次绑定流程](README-Ubuntu.md)。
@@ -15,7 +17,7 @@
 ## 维护和恢复
 
 - 选 1 默认重用已经保存的 ufi003-home。选 2 查看状态和无线 IP，并检查默认路由、DNS 和 deb.debian.org 的 TCP 443 连通性。站点不可达时也可能是外网访问限制。该项不会删除配置。
-- 首次成功连接后关闭原 hotspot 的自动启动，保留热点配置。若路由器不在附近，下次开机也不会自动改回热点。USB 的 192.168.5.1 维护入口不变。
+- 首次成功连接后关闭原 hotspot 的自动启动，保留热点配置。仅使用旧工具时，若路由器不在附近，下次开机也不会自动改回热点。启用方案 B 后由板端服务负责回退热点和定期重连。USB 的 192.168.5.1 维护入口不变。
 - 选 3 手动恢复 ufi003-node 热点和开机自启，保留家庭配置供选项 1 重用。换路由器或更换密码时，先选 4 并输入 YES，再次运行选 1。选 4 仅删除本工具管理的 ufi003-home。
 - 普通连接失败时会尝试恢复先前配置。意外断电或强制关闭窗口可能中断恢复。可接回 USB 运行选项 3，或登录 ssh user@192.168.5.1 后执行 sudo nmcli connection up id hotspot ifname wlan0 临时恢复。
 - 若有主机密钥不匹配提示，请先确认连接的是否为原板和原系统。不要关闭主机密钥检查。
