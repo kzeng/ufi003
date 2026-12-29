@@ -11,13 +11,14 @@
 | 本地登录 | 电脑 USB SSH 转发，管理密钥独立于系统密码 | 在本板通过 Chrome 登录并退出，退出时终端连接关闭 |
 | 仪表盘 | CPU 近两分钟曲线、硬件、内核、运行时间、系统负载、内存与交换区、磁盘、进程、温度、接口和校时 | 实机页面已读取数据。桌面和 390 像素宽度检查通过，手机真机待测 |
 | 控制面板 | 管理定时健康检查和重启，手动重启需二次确认 | 在板上新建并删除停用的测试任务。模拟测试通过。未触发真实重启 |
+| Python 脚本 | 新建、导入、编辑、下载、运行、停止、删除、查看输出与资源、开机及定时设置 | 实机 USB 经 Chrome 验证脚本操作、运行账号、80 MiB 内存上限、异常输出和定时设置持久化。调度逻辑通过单元测试，尚未实测断电重启或联网校时后的触发 |
 | Console | 完整交互终端，浏览器通过 WebSocket 访问 ttyd，再通过 SSH 登录板上的 user | 浏览器实际登录，执行 `uname -m` 返回 `aarch64`，随后退出 |
 | 内网穿透 | 阿里云只用 frps，板端使用一个 frpc | 临时本机 frps 模拟入口，专用 TCP 与按 SNI 转发两条链路均已验证。真实云端版本、认证和端口待核实 |
 | HTTPS | 板上 Caddy 终止 TLS，使用 TLS-ALPN-01 自动申请及续签 | 正式配置通过 caddy validate。实机临时使用本地 CA 和回环端口 19443 模拟公网 443，域名和证书链校验通过。首页 200，未登录状态接口 401。未签发公网证书，未验证实际续签 |
 
 实机为 Debian 12 bookworm、ARM64、内核 6.6.0-msm8916，4 核 Cortex-A53，约 317 MiB 内存，根分区约 5.8 GiB。会上报 modem、camera、gpu、cpu2-3 和 cpu0-1 五个传感器读数，板图显示其中最高值。温度名称来自内核，不据此认定板上有摄像头。进程总数包含内核线程，表格显示有常驻内存的进程，按 RSS 降序排列。进程参数可能含敏感信息，页面不显示命令行。
 
-现场已有 systemd、SSH 客户端与服务端、sudo、Bash、tar、sha256sum、useradd、visudo 和时区数据。实测面板空闲时约占 8–11 MiB RSS，空闲 ttyd 约 1 MiB。此时 frpc 未常驻，实际联网内存开销仍需观察。本机没有系统 CA 证书包、Python 3 和 OpenSSL 命令。板端程序无 Python 依赖，站点证书在小板上管理。已为 Caddy 安装专用 CA 文件。使用私有 frps CA 时显式提供 CA 文件。
+现场已有 systemd、SSH 客户端与服务端、sudo、Bash、tar、sha256sum、useradd、visudo 和时区数据。实测面板空闲时约占 8–11 MiB RSS，空闲 ttyd 约 1 MiB。此时 frpc 未常驻，实际联网内存开销仍需观察。原镜像缺失的 CA 证书包、Python 3 和 OpenSSL 命令已在安装 Python 功能时补齐。基础面板用 Go 编写，站点证书在小板上管理。已为 Caddy 安装专用 CA 文件。使用私有 frps CA 时显式提供 CA 文件。
 
 ## 现在就能通过 USB 使用
 
@@ -37,12 +38,102 @@ sudo cat /etc/ufi003-panel/admin.key
 ### 管理权限与计划任务
 
 - 面板首次安装时随机生成 32 字节密钥，以 64 个十六进制字符表示。原文仅 root 可读，服务只读取摘要。登录后发放 Secure、HttpOnly、SameSite=Strict 的会话 Cookie，最长 2 小时，最多 8 个活动会话。连续认证错误受每分钟 8 次的全局限制。退出会终止该会话下的 WebSocket。
-- 服务以 ufi-panel 运行，sudo 只授予两条固定指令，分别读取配网服务状态和请求 systemd 重启。ttyd 使用权限受限的 Unix 套接字和固定的本机 SSH 命令，校验本机 Ed25519 公钥，不提供直接 root Shell。user 在此镜像中已有免密码 sudo 权限，应将其登录密码视为管理员凭据。
+- 服务以 ufi-panel 运行，基础 sudo 规则允许读取配网服务状态和请求 systemd 重启。脚本功能另授权启动、停止固定的 `ufi003-python.service`。ttyd 使用权限受限的 Unix 套接字和固定的本机 SSH 命令，校验本机 Ed25519 公钥，不提供直接 root Shell。user 在此镜像中已有免密码 sudo 权限，应将其登录密码视为管理员凭据。
 - 面板提供完整交互终端，最多同时两个连接。换用新 SSH 主机密钥时，核对真实公钥后重新安装以更新 `/etc/ufi003-panel/ssh_hosts`。不要关闭主机公钥校验。
 - 控制面板可新建、编辑、启停和删除任务。时间为北京时间，支持每天或每周某一天，最多 32 项。健康检查记录可用内存、进程数和平均负载。启用计划重启与立即重启都要输入 `REBOOT`。
-- 仅管理 `/var/lib/ufi003-panel/tasks.json` 中的任务。既有 cron 与 systemd 定时器不会被修改或导入。需要管理其他系统任务时可在完整终端使用 `crontab -l`、`crontab -e` 或 `systemctl list-timers --all`。
+- 常规任务页仅管理 `/var/lib/ufi003-panel/tasks.json` 中的任务。既有 cron 与 systemd 定时器不会被修改或导入。需要管理其他系统任务时可在完整终端使用 `crontab -l`、`crontab -e` 或 `systemctl list-timers --all`。
 - 系统时钟在离线启动时曾显示 2024 年。面板进程使用 Asia/Shanghai，不修改系统时区。依赖 systemd-timesyncd 的 `/run/systemd/timesync/synchronized` 标记，在本次启动完成首次同步前暂停计划任务。每 10 秒检查，执行前先持久化本次标记，防止重启后在同一分钟再执行。不追补错过的时间。手动重启不受校时标记限制。
 - 回家后先确认 `timedatectl status`、`timedatectl timesync-status` 和网页时钟。先建几分钟后的健康检查验证调度，再考虑重启任务。更换时间同步服务后要相应调整同步判断。
+
+## Python 脚本管理
+
+本板已经通过 USB 离线安装 Debian 12 ARM64 的 Python 3.11.2（Debian 修订版 3.11.2-6+deb12u9）、venv、requests 2.28.1、psutil 5.9.4 和 SQLite 支持。虚拟环境的 pip 为 23.0.1。面板、配网和 SSH 仍可独立运行。板子没有外网时也可以运行本地脚本。
+
+### 使用方法
+
+1. 按本章 USB 步骤登录。点顶部 **Python 脚本** 或 **控制面板 → 管理脚本**。脚本库为空时会显示一个尚未保存的示例，点击 **保存并运行** 即可查看 Python 版本和可用内存。
+2. 用 **新建** 创建空白脚本，或用 **导入 .py** 将本地文件载入编辑器。导入后要保存才会写入板子。文件采用 UTF-8，单个最大 64 KiB，最多保存 16 个。以字母、汉字、数字、下划线或短横线开头，之后可加空格或点，使用小写 `.py` 后缀。名称只用于显示和下载。
+3. 编辑时 Tab 插入四个空格，Ctrl+S 保存。**下载** 导出当前编辑内容，包含尚未保存的修改。若另一窗口已改过同一脚本，请先下载自己的版本，再重新打开核对。运行中可以保存新版本，下次启动生效。
+4. 点击 **运行** 后，输出区显示当前运行的脚本名。关闭页面或退出面板不会停止脚本。要结束长任务请点 **停止运行**，结束后才能删除或启动其他脚本。输出对应整台设备最近一次运行，切换脚本不会切换日志。前台约每 2 秒刷新，CPU 百分比按一个核心计算，内存为整个服务的占用。短任务可能在第一次采样前就已退出。
+5. 选中 **开机自启** 后保存，从下次开机开始，每次启动只请求一次。限一个脚本，独立于系统校时和网络状态。联网脚本应自行处理断网和重试。没有自动重启失败进程的机制。
+6. 选中 **定时执行**，设每天或每周某天的北京时间。脚本计划保存在脚本库内，与健康检查和重启任务分开。调度依赖本章的校时标记，离线未校时不会执行。每 10 秒检查一次，忙时跳过，不排队、不补跑。取消勾选后保存可关闭计划。
+7. 开机和定时选项都可能执行代码。**只保存和运行可信脚本**。所有面板管理员共享脚本、环境、网络访问和数据目录。管理密钥持有者能以脚本账号执行代码，应妥善保管密钥。不要把密码、令牌写在代码或输出中。
+
+### 环境、权限与维护
+
+| 项目 | 位置或限制 |
+| --- | --- |
+| 解释器 | `/opt/ufi003-python/bin/python`，由 root 管理的 venv，可使用系统 Python 软件包。脚本以 `-I -B -u` 运行，禁用用户站点和脚本目录自动导入，输出无缓冲 |
+| 脚本库 | `/var/lib/ufi003-panel/scripts.json`，面板账号私有，保存源码、版本和调度状态。备份时按敏感数据保护 |
+| 运行副本 | `/var/lib/ufi003-scripts/current.py`，脚本账号只读。异常栈和 `__file__` 中看到的是该路径 |
+| 数据目录 | `/var/lib/ufi003-python/`，作为当前工作目录，可在这里读写相对路径。删除脚本不会删除它写入的数据 |
+| 执行服务 | `ufi003-python.service`，由面板按需启动，无需 enable。账号 `ufi-python` 无登录 Shell，无 sudo，主目录隔离、系统只读、设备访问受限。服务可以联网，不能用来隔离恶意代码 |
+| 资源 | 同时 1 个脚本，内存上限 80 MiB，CPU 最多一个核心的算力，最多 12 个进程或线程。每个文件写入上限 1 MiB，包含日志和数据文件。不能限制文件总数，需关注磁盘余量 |
+| 输出 | `/run/ufi003-python/output.log`，合并标准输出和错误。每次启动截断，重启清空。页面取末尾 24 KiB。大量打印可能触发文件限制，删除脚本后日志文件仍可能保留至下次运行或重启 |
+
+通过面板的 **打开终端** 登录后检查环境。`pip` 在虚拟环境内，无需给系统 Python 全局安装 pip。
+
+```bash
+python3 -V
+/opt/ufi003-python/bin/python -m pip list
+/opt/ufi003-python/bin/python -m pip check
+systemctl status ufi003-python --no-pager
+sudo journalctl -u ufi003-python -u ufi003-panel -n 30 --no-pager
+```
+
+增加第三方依赖由管理员在终端操作。优先通过 Debian 安装对应的 `python3-包名`。必须使用 pip 时，先在电脑上核实来源和校验值，准备适合 Python 3.11 ARM64 的 wheel 和全部依赖。停止运行中的脚本，确认包可信后再安装。以下示例假设已将 wheel 放在板上的 `~/wheels`，将占位名称和版本替换成实际值。
+
+```bash
+sudo /opt/ufi003-python/bin/python -m pip install --no-index --only-binary=:all: --find-links="$HOME/wheels" '包名==版本'
+/opt/ufi003-python/bin/python -m pip check
+```
+
+### 重建与恢复
+
+新板在安装管理面板前先执行以下命令。已经安装新版面板、后来才补齐依赖时，在校验过的板端归档解包目录执行 `sudo bash python.sh` 和 `sudo systemctl restart ufi003-panel`。这会使原网页登录会话失效。全新安装时 `install.sh` 会检测 `python3-venv` 并自动调用该脚本。
+
+```bash
+sudo apt-get update
+sudo apt-get install --no-install-recommends python3 python3-venv python3-requests python3-psutil
+```
+
+本次离线包 `panel/dist/ufi003-python-bookworm-arm64.tar.gz` 与管理面板安装包分开保存，SHA-256 为 `b4748e0c7b9e21fd5d473270ef40f5e28ff7de1095dc0cd0993f3619b6189f8e`。使用了 Debian bookworm 和 bookworm-security 的签名索引，通过板上 Debian 密钥验证签名，按索引 SHA-256 校验包。包含这台板子缺少的 26 个软件包。模拟安装结果为新增 26 项，升级和移除均为 0。其他系统版本或镜像可能需要不同依赖。
+
+如需重新获取离线依赖，可在一台联网的 Debian 12 ARM64 环境使用 APT。先从目标板复制 `/var/lib/dpkg/status` 到这台下载机的 `~/ufi003-status`，确保使用 bookworm 和 bookworm-security 软件源，在下载机运行以下命令。APT 按目标板已装清单计算依赖。若目标板已安装 Python，请改用安装前同镜像的清单。重新打包的版本和摘要会变化。
+
+```bash
+sudo apt-get update
+work=$(mktemp -d)
+cd "$work"
+mkdir -p debs/partial
+sudo apt-get -o Dir::State::status="$HOME/ufi003-status" -o Dir::Cache::archives="$PWD/debs" \
+  --download-only --no-install-recommends --no-remove install python3 python3-venv python3-requests python3-psutil
+(cd debs && sha256sum *.deb > SHA256SUMS)
+tar czf ufi003-python-bookworm-arm64.tar.gz debs/*.deb debs/SHA256SUMS
+sha256sum ufi003-python-bookworm-arm64.tar.gz
+```
+
+将归档传至板上家目录，先与可信的下载机核对整包摘要，再在板上解包。仔细检查模拟结果，若提示依赖缺失、移除现有包或降级，请先重新准备依赖。安装使用本地文件的绝对路径。
+
+```bash
+sha256sum ~/ufi003-python-bookworm-arm64.tar.gz
+work=$(mktemp -d)
+tar -xzf ~/ufi003-python-bookworm-arm64.tar.gz -C "$work"
+cd "$work/debs"
+sha256sum -c SHA256SUMS
+sudo apt-get -s --no-remove --no-install-recommends install "$PWD"/*.deb
+sudo apt-get --no-remove --no-install-recommends install "$PWD"/*.deb
+sudo dpkg --audit
+```
+
+如需停用，先在网页取消自动执行选项并保存，停止脚本，然后通过 SSH 移除专用授权并停用服务。保留脚本、数据和环境以便恢复。
+
+```bash
+sudo systemctl stop ufi003-python.service
+sudo rm -f /etc/sudoers.d/ufi003-python
+```
+
+恢复时重新执行 `sudo bash python.sh` 和 `sudo systemctl restart ufi003-panel`。若界面提示未就绪，先检查虚拟环境、上述服务日志和 `sudo visudo -c`。不要给脚本账号添加 sudo 权限。
 
 ## 公网架构与端口
 
@@ -207,6 +298,7 @@ python3 -B package.py board --download
 | dist/UFI003-Management.zip | 电脑上解压，内含本手册、USB 入口、面板源码与板端安装归档。云端只沿用 frps |
 | dist/ufi003-board-arm64.tar.gz | 本项目的 Go 服务、板端安装脚本、systemd 单元、ttyd、frpc、Caddy 和专用根证书文件 |
 | dist/cache、dist/downloads、dist/parts | 第三方缓存和下载中间文件，均不入库。用 package.py --download 可重新取得依赖 |
+| dist/ufi003-python-bookworm-arm64.tar.gz | 独立的 Python 离线包，按本章重建与恢复步骤获取。dist/debian 是本地下载缓存 |
 | dist/ui-test | 实机测试期间的本地自动化工作区和截图，不属于运行依赖。可按本章验收步骤在真实浏览器复核 |
 
 依赖版本固定为 [frp 0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)、[ttyd 1.7.7](https://github.com/tsl0922/ttyd/releases/tag/1.7.7) 和 [Caddy 2.11.9](https://github.com/caddyserver/caddy/releases/tag/v2.11.9)。包中 frpc 版本是离线准备时选定的版本，已有 frps 的版本仍需确认。归档适合本机部署，公开仓库只收源码和下载脚本。再分发二进制前核对各上游项目的许可和相应源码义务。

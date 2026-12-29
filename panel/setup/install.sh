@@ -61,6 +61,11 @@ for unit in ufi003-panel ufi003-console;do
  install -m 644 "$unit.service" "/etc/systemd/system/$unit.service"
 done
 systemctl daemon-reload
+if dpkg-query -W -f='${db:Status-Status}' python3-venv 2>/dev/null | grep -qx installed; then
+ bash python.sh
+else
+ echo "Python scripts unavailable until python3-venv is installed and python.sh is run."
+fi
 systemctl enable ufi003-panel
 systemctl restart ufi003-console ufi003-panel
 sleep 2

@@ -31,7 +31,8 @@
 1. Windows 双击 [Open-USB.cmd](panel/Open-USB.cmd)，Ubuntu 在仓库根目录运行 `python3 panel/usb.py`。使用已核对的主机公钥和 SSH 登录密码建立本机转发。窗口中会显示管理密钥，避免共享屏幕。
 2. 保持窗口打开，用 Chrome 或 Edge 访问 **http://localhost:18081/**，粘贴管理密钥。仪表盘显示 CPU 历史曲线、内存、磁盘、硬件、温度、网络、时钟、进程及计划任务。
 3. 控制面板可以管理每日或每周的健康检查和重启任务。终端需要再次进行 SSH 认证。使用完毕输入 `exit`，退出面板并关闭转发。
-4. 目标公网地址为 `https://ufi003.mitoto.cn/`。**阿里云只运行 frps，UFI003 运行 frpc 和 Caddy**。Caddy 在板上完成 HTTPS、证书申请与续签，管理服务仍只监听本机。板端程序已安装，公网隧道和证书尚未启用。
+4. **控制面板 → 管理脚本** 或顶部 **Python 脚本**。本板已安装 Python 3.11.2、venv、requests 和 psutil。可以编辑或导入 .py，运行、停止、查看输出和资源占用，设置开机自启及定时执行。首次可直接保存并运行内置示例。参见[使用与离线恢复](docs/07-panel.md#python-脚本管理)。
+5. 目标公网地址为 `https://ufi003.mitoto.cn/`。**阿里云只运行 frps，UFI003 运行 frpc 和 Caddy**。Caddy 在板上完成 HTTPS、证书申请与续签，管理服务仍只监听本机。板端程序已安装，公网隧道和证书尚未启用。
 
 ```text
 浏览器 → 阿里云 frps（TCP 443）→ 板端 frpc → 板端 Caddy（127.0.0.1:18443）

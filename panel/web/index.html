@@ -9,7 +9,7 @@
 <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></symbol>
 </defs></svg>
 <header><div class="wrap bar"><div class="brand"><svg><use href="#chip"/></svg>UFI003</div>
-<nav id="nav" hidden><button id="dash" aria-pressed="true">仪表盘</button><button id="ctrl" aria-pressed="false">控制面板</button></nav>
+<nav id="nav" hidden><button id="dash" aria-pressed="true">仪表盘</button><button id="ctrl" aria-pressed="false">控制面板</button><button id="pyTab" aria-pressed="false">Python 脚本</button></nav>
 <button class="quiet" id="logout" hidden>退出登录</button></div></header>
 <main class="wrap">
 <p id="notice" role="status" hidden></p>
@@ -43,11 +43,45 @@
 <article class="card"><h2>计划任务 <button id="manage">管理任务</button></h2><div id="summary"></div></article></div>
 </section>
 <section id="control" hidden>
+<article class="card pyentry"><h2>Python 脚本 <button id="pyManage">管理脚本 →</button></h2><p>编写、导入和运行脚本，查看输出并设置自动执行。</p></article>
 <div class="card"><h2>计划任务 <button id="add" class="primary">＋ 新建任务</button></h2>
 <p id="sync"></p><div id="tasks"></div></div>
 <div class="grid lower"><article class="card"><h2>SSH 终端</h2><p>打开独立窗口，以 Debian 用户 user 登录。退出时输入 exit。</p><button id="terminal"><svg><use href="#term"/></svg>新建会话</button></article>
 <article class="card"><h2>设备电源</h2><p>重启会关闭所有终端并中断网络，请先保存工作。</p><button class="danger" id="reboot"><svg><use href="#power"/></svg>重启小主机</button></article></div>
 </section>
+<section id="python" hidden>
+<div class="pygrid">
+<aside class="card">
+<h2>脚本库 <small id="pyCount"></small></h2>
+<div class="actions"><button id="pyNew">＋ 新建</button><button id="pyImport">导入 .py</button><input hidden id="pyFile" type="file" accept=".py"></div>
+<div id="pyList"></div>
+<details><summary id="pyVersion">运行环境</summary>
+<p>脚本使用 ufi-python 账号，共用工作目录和虚拟环境。仅运行可信代码。</p>
+<p>最多同时运行一个脚本。内存 80 MiB，CPU 上限为一个核心，单文件写入上限 1 MiB。</p>
+<p>在终端查看已安装的依赖</p><code>/opt/ufi003-python/bin/python -m pip list</code>
+<button id="pyTerm">打开终端</button></details>
+</aside>
+<div class="pyworkspace">
+<form class="card" id="pyEdit">
+<h2><span id="pyTitle">新建脚本</span><small id="pySize"></small></h2>
+<input aria-label="脚本文件名" required id="pyName" placeholder="hello.py" maxlength="62" spellcheck="false" autocomplete="off">
+<div class="codebox"><pre id="pyLines" aria-hidden="true"></pre><textarea id="pyCode" aria-label="Python 源码" spellcheck="false" autocapitalize="off" required wrap="off"></textarea></div>
+<div class="pyopts">
+<label class="check"><input id="pyAuto" type="checkbox">开机自启</label>
+<label class="check"><input id="pyTimer" type="checkbox">定时执行</label>
+<select aria-label="重复周期" id="pyDay" hidden></select><input id="pyAt" type="time" aria-label="北京时间" hidden>
+</div>
+<p id="pyClock" hidden></p>
+<div class="between pybuttons"><div class="actions"><button type="button" id="pyDelete" class="danger">删除</button><button type="button" id="pyExport">下载</button></div>
+<div class="actions"><button id="pySave">保存</button><button id="pyRun" type="button" class="primary"><svg><path d="M5 3L16 9.5L5 16Z"/></svg><span id="runLabel">保存并运行</span></button></div></div>
+<p role="status" id="pyMsg"></p>
+</form>
+<article class="card pyoutput">
+<h2>运行输出 <button id="pyStop" class="danger" hidden>停止运行</button></h2>
+<div class="between"><b id="pyJob">尚未运行</b><small id="pyMetrics"></small></div>
+<pre id="pyLog" tabindex="0" aria-label="最近一次运行输出"></pre>
+<small>最近一次运行 · 仅显示末尾 24 KiB · 重启清空日志</small>
+</article></div></div></section>
 <footer><span>UFI003_MB_V02</span><span id="updated"></span></footer></div>
 </main>
 <dialog id="editor"><form id="edit"><h2 id="title">新建任务</h2>

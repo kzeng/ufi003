@@ -41,6 +41,7 @@ type panel struct {
 	attempts int
 	reset    time.Time
 	tasks    *schedule
+	py       scripts
 	terminal http.Handler
 	stats    *collector
 }
@@ -59,7 +60,11 @@ func reply(w http.ResponseWriter, n int, v any) {
 }
 func fail(w http.ResponseWriter, n int, msg string) { reply(w, n, map[string]string{"error": msg}) }
 func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {
-	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048))
+	limit := int64(2048)
+	if r.URL.Path == "/api/python" {
+		limit = 400 << 10
+	}
+	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, limit))
 	d.DisallowUnknownFields()
 	if d.Decode(v) != nil || d.Decode(&struct{}{}) != io.EOF {
 		fail(w, 400, "请检查提交内容")
@@ -181,6 +186,10 @@ func (p *panel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fail(w, 401, "请登录")
 		return
 	}
+	if path == "/api/python" {
+		p.py.serve(w, r, p.demo)
+		return
+	}
 	if r.Method == "GET" {
 		switch path {
 		case "/api/status":
@@ -278,6 +287,7 @@ func main() {
 		if err := p.tasks.load(); err != nil {
 			log.Fatal(err)
 		}
+		go p.py.run()
 		go p.tasks.run()
 		go p.stats.run()
 	}

@@ -49,7 +49,7 @@ def pack(name,files):
   guide=guide.replace('('+link+')','(https://github.com/kzeng/ufi003/blob/main/docs/'+link+')')
  guide=guide.replace('(../README.md)','(https://github.com/kzeng/ufi003)')
  entries={'docs/07-panel.md':guide.encode(),'panel/dist/'+out.name:out.read_bytes()}
- sources=['Open-USB.cmd','usb.py','package.py','go.mod','main.go','main_test.go','stats.go','tasks.go',
+ sources=['Open-USB.cmd','usb.py','package.py','go.mod','main.go','main_test.go','stats.go','tasks.go','scripts.go','scripts_test.go',
           'web/index.html','web/app.js','web/style.css']+['setup/'+n for n in files]
  for path in sources:entries['panel/'+path]=(ROOT/path).read_bytes()
  entries['SHA256SUMS.txt']=''.join(f'{sha(b)}  {n}\n' for n,b in entries.items()).encode()
@@ -68,4 +68,4 @@ binaries={'frpc':dep('frp_0.72.1_linux_arm64.tar.gz','frpc'),
           'ttyd':dep('ttyd.aarch64'),
           'caddy':dep('caddy_2.11.9_linux_arm64.tar.gz','caddy')}
 pack('ufi003-board-arm64',['tunnel.sh','ufi003-frpc.service','install.sh','ufi003-panel.service',
-                          'ufi003-console.service','Caddyfile','start-https.sh','ufi003-caddy.service'])
+                          'ufi003-console.service','Caddyfile','start-https.sh','ufi003-caddy.service','python.sh','ufi003-python.service'])

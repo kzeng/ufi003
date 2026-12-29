@@ -50,6 +50,7 @@ git diff --cached --check
 
 | 忽略的产物 | 获取方法 | 验证 |
 | --- | --- | --- |
+| panel/dist/ufi003-python-bookworm-arm64.tar.gz | 适用于本板的独立离线 Python 依赖包，见[第 07 章](07-panel.md#python-脚本管理)的 APT 重建步骤。下载缓存 dist/debian 不入库 | 校验整包摘要、内部 SHA256SUMS 和安装模拟结果 |
 | panel/dist/ufi003-board-arm64.tar.gz | 按 [第 07 章](07-panel.md) 编译，再运行 `python3 package.py board --download`。包含板端 Caddy、专用 CA 文件和 frpc。阿里云沿用 frps | 依赖版本和上游归档摘要固定在 panel/package.py。解包后执行 sha256sum -c SHA256SUMS |
 | portal/dist/ufi003-portal | 按 [第 05 章](05-portal.md) 在 portal 目录用 Go 交叉编译。Linux ARM64，CGO_ENABLED=0 | 运行 python3 deploy.py check，检查 ELF 架构及脚本换行 |
 | portal/dist/preview.html 与 UFI003-Portal.zip | 先构建程序，再在 portal 运行 python3 package.py | 解压后核对 SHA256SUMS.txt。preview.html 可离线打开 |

@@ -21,3 +21,41 @@ progress{width:100%;height:10px;margin:24px 0 10px;border:0;display:block;appear
 @media(max-width:640px){.bar{gap:5px;height:60px}.brand{font-size:17px;gap:5px}.brand svg{width:24px}nav{gap:2px}nav button,.quiet{font-size:13px;padding:7px}.head{flex-wrap:wrap;margin:21px 0 17px;gap:13px}.head .actions{width:100%}.actions a{flex:1}.detail{grid-template-columns:1fr}.card{padding:15px;border-radius:14px}h2{font-size:15px;margin-bottom:10px}.grid:not(.detail,.lower) article:not(.cpu) h2{flex-wrap:wrap;gap:3px}.value{font-size:25px}.value small{font-size:13px}progress{margin:15px 0 8px}.meta,small,p,footer{font-size:12px}.row,td{font-size:13px}.task .actions{gap:6px}.task button{font-size:13px}#trace{height:43px}#login{padding:20px}}
 @media(max-width:365px){.brand svg,.quiet{font-size:12px}.grid{grid-template-columns:minmax(0,1fr)}.brand svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.pyentry{margin-bottom:18px}.pyentry h2{margin-bottom:4px}
+.pygrid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+.pyworkspace{min-width:0;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#python aside .actions button{flex:1;padding:8px}
+#pyList{margin:18px 0;max-height:480px;overflow:auto}
+#pyList button{display:block;width:100%;text-align:left;padding:11px 12px;margin:4px 0;border-color:transparent;overflow-wrap:anywhere}
+#pyList small{display:block}#pyList [aria-pressed=true]{background:#e7f6f1;color:#076358;border-color:#bce2d8}
+#python details{border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+#python summary{cursor:pointer;color:var(--sea);font-weight:600}
+#python code{display:block;overflow-wrap:anywhere;margin:12px 0;font:13px/1.6 var(--num)}
+#pyName{font:600 15px var(--num);background:#f7fbfa}
+.codebox{display:flex;overflow:hidden;border-radius:11px;margin:12px 0;background:#103339;height:clamp(220px,32vh,400px);border:1px solid #103339}
+.codebox:focus-within{outline:3px solid #5faea1;outline-offset:2px}
+#pyCode,#pyLines,#pyLog{font:14px/1.65 var(--num);margin:0;border:0;padding:16px;tab-size:4}
+#pyCode{overflow:auto;flex:1;min-width:0;outline:0;color:#e6fffa;resize:none;background:none;caret-color:#83ffe0}
+#pyLines{padding-bottom:34px;overflow:hidden;text-align:right;color:#93b6b4;background:#143e42;user-select:none;padding-inline:12px;min-width:42px}
+.pyopts,.pybuttons,.pyoutput .between{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pyopts{min-height:38px}.pyopts .check,.pyopts select,.pyopts input{margin:0}.pyopts select,.pyopts input[type=time]{width:auto;padding:5px 9px}
+.pybuttons{margin-top:16px}#pyMsg:empty{display:none}#pyMsg{color:var(--sea);margin-bottom:0}#pyMsg.error{color:#b03731}
+.pyoutput .between{font-size:14px;overflow-wrap:anywhere;gap:5px}
+#pyLog{white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;background:#f0f6f5;min-height:76px;max-height:260px;border-radius:10px;margin:10px 0}
+#python button:disabled{cursor:not-allowed}
+@media(max-width:820px){
+.pygrid{grid-template-columns:minmax(0,1fr);gap:12px}.pyworkspace{gap:12px}
+#python aside{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
+#python aside h2{justify-content:flex-start;gap:6px;flex-wrap:wrap;margin:0}
+#pyList,#python details{grid-column:1/-1}
+#python aside .actions button{white-space:nowrap;padding:6px 8px;font-size:13px}
+#pyList{max-height:136px;margin:16px 0 8px}#pyList button{padding:7px 10px}
+#python details{padding-top:8px}.bar{gap:10px}nav{gap:3px}nav button{padding:7px 10px}
+}
+@media(max-width:640px){
+.bar{flex-wrap:wrap;height:auto;gap:4px;padding:6px 0 9px}nav{order:3;width:100%}nav button{flex:1;white-space:nowrap}
+.pybuttons .actions{gap:5px}.pybuttons{gap:6px}.pybuttons button{padding:8px 10px;font-size:13px}
+#pyCode,#pyLines{padding:12px 7px;font-size:13px}#pyLines{min-width:29px}.codebox{height:235px}
+.pyopts{gap:10px}.pyopts .check{font-size:13px;gap:6px}.pyopts select,.pyopts input[type=time]{flex:1;min-width:106px}
+}

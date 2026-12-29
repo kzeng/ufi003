@@ -1,0 +1,38 @@
+[Unit]
+Description=UFI003 Python script
+After=local-fs.target systemd-tmpfiles-setup.service
+StartLimitIntervalSec=15
+StartLimitBurst=6
+
+[Service]
+Type=exec
+User=ufi-python
+Group=ufi-python
+Environment=TZ=Asia/Shanghai
+StateDirectory=ufi003-python
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/ufi003-python
+ExecStart=/opt/ufi003-python/bin/python -I -B -u /var/lib/ufi003-scripts/current.py
+StandardOutput=truncate:/run/ufi003-python/output.log
+StandardError=inherit
+KillMode=control-group
+TimeoutStopSec=3s
+UMask=0077
+MemoryAccounting=yes
+CPUAccounting=yes
+MemoryMax=80M
+CPUQuota=100%
+TasksMax=12
+LimitCORE=0
+LimitFSIZE=1M
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes

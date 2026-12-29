@@ -87,3 +87,5 @@ __pycache__/
 !/panel/setup/ufi003-frpc.service
 !/panel/setup/ufi003-caddy.service
 !/panel/setup/Caddyfile
+!/panel/setup/python.sh
+!/panel/setup/ufi003-python.service
