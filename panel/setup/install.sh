@@ -10,18 +10,41 @@ test -f /usr/share/zoneinfo/Asia/Shanghai
 umask 077
 base=/usr/local/lib/ufi003-panel
 cfg=/etc/ufi003-panel
-for u in ufi-panel ufi-tunnel;do
+[[ $# == 0 || ( $# == 1 && ${1:-} == --https-only ) ]] || exit 1
+if [[ ${1:-} == --https-only ]]; then
+ test -x "$base/ufi003-panel"
+ test -s "$cfg/admin.key"
+fi
+if systemctl is-active --quiet ufi003-frpc && [[ ! -f /etc/ufi003-tunnel/board-https ]];then
+ echo 'Legacy tunnel active. Stop it before migrating.'
+ exit 1
+fi
+SSL_CERT_FILE="$PWD/cacert.pem" ./caddy validate --config "$PWD/Caddyfile" --adapter caddyfile
+for u in ufi-panel ufi-tunnel ufi-caddy;do
  if ! id "$u" >/dev/null 2>&1;then useradd -r -U -M -d /nonexistent -s /usr/sbin/nologin "$u";fi
  [[ $(id -gn "$u") == "$u" && $(getent passwd "$u" | cut -d: -f7) == /usr/sbin/nologin ]] || exit 1
 done
 install -d -m 755 "$base"
 install -d -m 750 -g ufi-panel "$cfg"
-for bin in ufi003-panel ttyd frpc;do
+for bin in frpc caddy;do
+ install -m 755 "$bin" "$base/$bin.new"
+ mv -f "$base/$bin.new" "$base/$bin"
+done
+install -m 644 Caddyfile cacert.pem "$base/"
+install -m 755 tunnel.sh start-https.sh "$base/"
+install -m 644 ufi003-caddy.service ufi003-frpc.service /etc/systemd/system/
+systemctl daemon-reload
+"$base/frpc" -v
+"$base/caddy" version
+if [[ ${1:-} == --https-only ]]; then
+ echo 'HTTPS components installed. Run tunnel.sh board after checking frps and DNS.'
+ exit 0
+fi
+for bin in ufi003-panel ttyd;do
  install -m 755 "$bin" "$base/$bin.new"
  mv -f "$base/$bin.new" "$base/$bin"
 done
 "$base/ttyd" --version
-"$base/frpc" -v
 if [[ ! -e $cfg/admin.key ]];then
  "$base/ufi003-panel" -keygen > "$cfg/admin.key"
 fi
@@ -34,10 +57,9 @@ chmod 600 "$cfg/admin.key"
 printf '%s\n' 'ufi-panel ALL=(root) NOPASSWD: /usr/bin/systemctl --no-block reboot, /usr/bin/cat /run/ufi003/state' > "$cfg/policy"
 visudo -cf "$cfg/policy"
 install -m 440 "$cfg/policy" /etc/sudoers.d/ufi003-panel
-for unit in ufi003-panel ufi003-console ufi003-frpc;do
+for unit in ufi003-panel ufi003-console;do
  install -m 644 "$unit.service" "/etc/systemd/system/$unit.service"
 done
-install -m 755 tunnel.sh "$base/tunnel.sh"
 systemctl daemon-reload
 systemctl enable ufi003-panel
 systemctl restart ufi003-console ufi003-panel

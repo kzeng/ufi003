@@ -81,10 +81,9 @@ __pycache__/
 /panel/setup/*
 !/panel/setup/install.sh
 !/panel/setup/tunnel.sh
-!/panel/setup/cloud.sh
+!/panel/setup/start-https.sh
 !/panel/setup/ufi003-panel.service
 !/panel/setup/ufi003-console.service
 !/panel/setup/ufi003-frpc.service
 !/panel/setup/ufi003-caddy.service
 !/panel/setup/Caddyfile
-!/panel/setup/nginx.conf

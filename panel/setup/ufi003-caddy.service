@@ -1,21 +1,29 @@
 [Unit]
-Description=UFI003 dedicated HTTPS endpoint
-After=network.target
+Description=UFI003 on-board HTTPS endpoint
+After=network.target ufi003-frpc.service
+PartOf=ufi003-frpc.service
+ConditionPathExists=/etc/ufi003-tunnel/board-https
+ConditionPathExists=/etc/ufi003-tunnel/frpc.toml
+Wants=ufi003-panel.service
+
 [Service]
+Type=simple
 User=ufi-caddy
 Group=ufi-caddy
 StateDirectory=ufi003-caddy
 StateDirectoryMode=0700
+UMask=0077
 Environment=HOME=/var/lib/ufi003-caddy
 Environment=XDG_DATA_HOME=/var/lib/ufi003-caddy/data
 Environment=XDG_CONFIG_HOME=/var/lib/ufi003-caddy/config
-ExecStart=/usr/local/lib/ufi003-panel/caddy run --config /usr/local/lib/ufi003-panel/Caddyfile --adapter caddyfile
+Environment=SSL_CERT_FILE=/usr/local/lib/ufi003-panel/cacert.pem
+Environment=GOMEMLIMIT=32MiB GOMAXPROCS=2
+ExecStart=/usr/local/lib/ufi003-panel/start-https.sh
 Restart=on-failure
-AmbientCapabilities=CAP_NET_BIND_SERVICE
-CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+RestartSec=20s
+CapabilityBoundingSet=
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
-[Install]
-WantedBy=multi-user.target
+LimitCORE=0

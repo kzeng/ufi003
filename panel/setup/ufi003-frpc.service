@@ -1,7 +1,9 @@
 [Unit]
-Description=UFI003 private frp tunnel
+Description=UFI003 HTTPS passthrough via frp
+Wants=ufi003-caddy.service
 After=network.target
 ConditionPathExists=/etc/ufi003-tunnel/frpc.toml
+ConditionPathExists=/etc/ufi003-tunnel/board-https
 
 [Service]
 User=ufi-tunnel

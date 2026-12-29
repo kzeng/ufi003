@@ -8,7 +8,7 @@
 
 | 本地路径 | Git 保留什么 | 理由与使用入口 |
 | --- | --- | --- |
-| `panel/` | 板端管理程序、浏览器界面、测试、USB 入口、板端和云端安装脚本 | [第 07 章](07-panel.md) 记录依赖、版本、构建、实测与公网接入。密钥、二进制、下载缓存、实机截图均排除 |
+| `panel/` | 板端管理程序、浏览器界面、测试、USB 入口、板端安装与 HTTPS 配置 | [第 07 章](07-panel.md) 记录依赖、版本、构建、实测与公网接入。密钥、二进制、下载缓存、实机截图均排除 |
 | `portal/` | Go 源码、手机页面、测试、systemd 单元、部署与打包脚本 | 可独立编译 Linux ARM64 程序。dist 下的本机构建与绑定包不进源码库 |
 | `UFI003-WiFi/` | Ubuntu、Windows 启动器，板端脚本、测试、说明 | 电脑通过 USB 维护。个人 known_hosts 不提交 |
 | `docs/` | 操作手册与 [27 个分区的结构表](partition-map.csv) | 仅列名称、LBA 和容量，移除设备唯一 GUID。扇区大小为本板实测 512 字节，不能作为另一块板子的写入脚本 |
@@ -50,7 +50,7 @@ git diff --cached --check
 
 | 忽略的产物 | 获取方法 | 验证 |
 | --- | --- | --- |
-| panel/dist/ufi003-board-arm64.tar.gz、ufi003-cloud-*.tar.gz | 按 [第 07 章](07-panel.md) 编译，再运行 `python3 package.py board --download` 和 `python3 package.py cloud --download` | 依赖版本和上游归档摘要固定在 panel/package.py。解包后执行 sha256sum -c SHA256SUMS |
+| panel/dist/ufi003-board-arm64.tar.gz | 按 [第 07 章](07-panel.md) 编译，再运行 `python3 package.py board --download`。包含板端 Caddy、专用 CA 文件和 frpc。阿里云沿用 frps | 依赖版本和上游归档摘要固定在 panel/package.py。解包后执行 sha256sum -c SHA256SUMS |
 | portal/dist/ufi003-portal | 按 [第 05 章](05-portal.md) 在 portal 目录用 Go 交叉编译。Linux ARM64，CGO_ENABLED=0 | 运行 python3 deploy.py check，检查 ELF 架构及脚本换行 |
 | portal/dist/preview.html 与 UFI003-Portal.zip | 先构建程序，再在 portal 运行 python3 package.py | 解压后核对 SHA256SUMS.txt。preview.html 可离线打开 |
 | portal/dist/preview.exe | 可选。在 Windows 新终端切换到 portal，先建 dist，运行 `go build -o dist\preview.exe .`，再运行 `.\dist\preview.exe -preview` | 只监听电脑 127.0.0.1:18080，打开 http://127.0.0.1:18080/，Ctrl+C 结束 |
