@@ -1,0 +1,30 @@
+# Publish only the source and documentation listed here.
+# The workspace also contains entire eMMC images, account recovery data,
+# device photos, drivers, firmware, logs and bundles with a local SSH pin.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/UFI003-WiFi/
+
+/UFI003-WiFi/*
+!/UFI003-WiFi/README.md
+!/UFI003-WiFi/README-Ubuntu.md
+!/UFI003-WiFi/Setup-WiFi.cmd
+!/UFI003-WiFi/wifi.sh
+!/UFI003-WiFi/ufi003.py
+!/UFI003-WiFi/test_ufi003.py
+
+# Keep host bindings and any future local credentials out of source control.
+known_hosts*
+*.dpapi
+*.nmconnection
+.env*
+__pycache__/
+
+!/docs/
+/docs/*
+!/docs/01-bringup.md
+!/docs/02-system.md
+!/docs/03-network.md
+!/docs/04-reference.md
