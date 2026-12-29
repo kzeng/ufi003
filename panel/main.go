@@ -88,7 +88,7 @@ func (p *panel) login(w http.ResponseWriter, r *http.Request) {
 		fail(w, 429, "请求较多，请一分钟后重试")
 		return
 	}
-	if len(data.Key) != 64 || subtle.ConstantTimeCompare(hash[:], p.password) != 1 {
+	if len(data.Key) < 12 || len(data.Key) > 128 || subtle.ConstantTimeCompare(hash[:], p.password) != 1 {
 		p.attempts++
 		fail(w, 401, "管理密钥不正确")
 		return

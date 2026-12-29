@@ -82,6 +82,7 @@ __pycache__/
 !/panel/setup/install.sh
 !/panel/setup/tunnel.sh
 !/panel/setup/start-https.sh
+!/panel/setup/set-admin-key.sh
 !/panel/setup/ufi003-panel.service
 !/panel/setup/ufi003-console.service
 !/panel/setup/ufi003-frpc.service

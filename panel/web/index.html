@@ -14,8 +14,8 @@
 <main class="wrap">
 <p id="notice" role="status" hidden></p>
 <form id="login" class="card" hidden><svg><use href="#chip"/></svg><h1>登录小主机</h1><p>输入设备管理密钥，查看运行状态并管理任务。</p>
-<label>管理密钥<input id="key" type="password" required maxlength="64" autocomplete="current-password"></label>
-<button class="primary">登录</button><small>请使用独立管理密钥，SSH 密码仅在终端中使用。</small></form>
+<label>管理密钥<input id="key" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+<button class="primary">登录</button><small>面板用管理密钥登录；网页终端会另行验证 SSH 账号。</small></form>
 <div id="app" hidden>
 <section class="head"><div><div class="meta"><i></i><span id="status">正在读取</span><span id="age"></span></div>
 <h1 id="host">UFI003</h1><p id="system"></p></div>

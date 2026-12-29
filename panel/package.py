@@ -68,4 +68,4 @@ binaries={'frpc':dep('frp_0.72.1_linux_arm64.tar.gz','frpc'),
           'ttyd':dep('ttyd.aarch64'),
           'caddy':dep('caddy_2.11.9_linux_arm64.tar.gz','caddy')}
 pack('ufi003-board-arm64',['tunnel.sh','ufi003-frpc.service','install.sh','ufi003-panel.service',
-                          'ufi003-console.service','Caddyfile','start-https.sh','ufi003-caddy.service','python.sh','ufi003-python.service'])
+                          'ufi003-console.service','Caddyfile','start-https.sh','set-admin-key.sh','ufi003-caddy.service','python.sh','ufi003-python.service'])

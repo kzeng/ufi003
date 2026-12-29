@@ -31,7 +31,7 @@ for bin in frpc caddy;do
  mv -f "$base/$bin.new" "$base/$bin"
 done
 install -m 644 Caddyfile cacert.pem "$base/"
-install -m 755 tunnel.sh start-https.sh "$base/"
+install -m 755 tunnel.sh start-https.sh set-admin-key.sh "$base/"
 install -m 644 ufi003-caddy.service ufi003-frpc.service /etc/systemd/system/
 systemctl daemon-reload
 "$base/frpc" -v
@@ -48,7 +48,7 @@ done
 if [[ ! -e $cfg/admin.key ]];then
  "$base/ufi003-panel" -keygen > "$cfg/admin.key"
 fi
-[[ $(wc -c < "$cfg/admin.key") == 65 ]]
+[[ $(wc -c < "$cfg/admin.key") -ge 13 && $(wc -c < "$cfg/admin.key") -le 129 ]]
 tr -d '\n' < "$cfg/admin.key" | sha256sum | cut -d' ' -f1 > "$cfg/key.sha256"
 awk '{print "127.0.0.1",$1,$2}' /etc/ssh/ssh_host_ed25519_key.pub > "$cfg/ssh_hosts"
 chgrp ufi-panel "$cfg/key.sha256" "$cfg/ssh_hosts"

@@ -4,19 +4,19 @@
 
 ## 交付状态
 
-本次选择先完成离线部署。本板已经安装管理程序、ttyd、frpc 和 Caddy 2.11.9。管理服务开机自启并拉起终端，frpc 和 Caddy 在完成联网配置前保持停用。目标地址 `https://ufi003.mitoto.cn/` 尚未上线。没有改动阿里云、现有 frps、域名记录或其他网站。板子尚未通过家庭路由器测试。
+本板已经安装管理程序、ttyd、frpc 和 Caddy 2.11.9，并已连入家庭 WiFi。公网地址 `https://ufi003.mitoto.cn/` 已上线。阿里云继续使用现有 frps；Nginx stream 按 SNI 只把本站 TLS 透传到 frps，其他域名仍交给原 Nginx TLS 服务。板端管理服务和 Caddy 上游仍只监听回环地址。
 
 | 功能 | 当前实现 | 验证结果 |
 | --- | --- | --- |
-| 本地登录 | 电脑 USB SSH 转发，管理密钥独立于系统密码 | 在本板通过 Chrome 登录并退出，退出时终端连接关闭 |
+| 本地登录 | 电脑 USB SSH 转发；面板管理密钥和终端 SSH 账号分别验证 | 在本板通过 Chrome 登录并退出，退出时终端连接关闭 |
 | 仪表盘 | CPU 近两分钟曲线、硬件、内核、运行时间、系统负载、内存与交换区、磁盘、进程、温度、接口和校时 | 实机页面已读取数据。桌面和 390 像素宽度检查通过，手机真机待测 |
 | 控制面板 | 管理定时健康检查和重启，手动重启需二次确认 | 在板上新建并删除停用的测试任务。模拟测试通过。未触发真实重启 |
 | Python 脚本 | 新建、导入、编辑、下载、运行、停止、删除、查看输出与资源、开机及定时设置 | 实机 USB 经 Chrome 验证脚本操作、运行账号、80 MiB 内存上限、异常输出和定时设置持久化。调度逻辑通过单元测试，尚未实测断电重启或联网校时后的触发 |
 | Console | 完整交互终端，浏览器通过 WebSocket 访问 ttyd，再通过 SSH 登录板上的 user | 浏览器实际登录，执行 `uname -m` 返回 `aarch64`，随后退出 |
-| 内网穿透 | 阿里云只用 frps，板端使用一个 frpc | 临时本机 frps 模拟入口，专用 TCP 与按 SNI 转发两条链路均已验证。真实云端版本、认证和端口待核实 |
-| HTTPS | 板上 Caddy 终止 TLS，使用 TLS-ALPN-01 自动申请及续签 | 正式配置通过 caddy validate。实机临时使用本地 CA 和回环端口 19443 模拟公网 443，域名和证书链校验通过。首页 200，未登录状态接口 401。未签发公网证书，未验证实际续签 |
+| 内网穿透 | 阿里云 frps 控制端口 7000；Nginx SNI 将本站送到 frps 回环 17443；板端 frpc 转到 Caddy | frpc 登录成功、代理注册成功。Nginx 通过 PROXY protocol 保留其他网站的客户端地址 |
+| HTTPS | 板上 Caddy 终止 TLS，使用 TLS-ALPN-01 自动申请及续签 | 公网请求取得受信任的 Let's Encrypt 证书，TLS 校验通过；首页返回 200，未登录状态接口返回 401。实际续签尚未到期验证 |
 
-实机为 Debian 12 bookworm、ARM64、内核 6.6.0-msm8916，4 核 Cortex-A53，约 317 MiB 内存，根分区约 5.8 GiB。会上报 modem、camera、gpu、cpu2-3 和 cpu0-1 五个传感器读数，板图显示其中最高值。温度名称来自内核，不据此认定板上有摄像头。进程总数包含内核线程，表格显示有常驻内存的进程，按 RSS 降序排列。进程参数可能含敏感信息，页面不显示命令行。
+实机为 Debian 12 bookworm、ARM64、内核 6.6.0-msm8916，4 核 Cortex-A53，约 317 MiB 内存，根分区约 5.8 GiB。上线后空闲观测约有 197 MiB 可用内存；Caddy、frpc 和面板 RSS 分别约 47、19 和 12 MiB。会上报 modem、camera、gpu、cpu2-3 和 cpu0-1 五个传感器读数，板图显示其中最高值。温度名称来自内核，不据此认定板上有摄像头。进程总数包含内核线程，表格显示有常驻内存的进程，按 RSS 降序排列。进程参数可能含敏感信息，页面不显示命令行。
 
 现场已有 systemd、SSH 客户端与服务端、sudo、Bash、tar、sha256sum、useradd、visudo 和时区数据。实测面板空闲时约占 8–11 MiB RSS，空闲 ttyd 约 1 MiB。此时 frpc 未常驻，实际联网内存开销仍需观察。原镜像缺失的 CA 证书包、Python 3 和 OpenSSL 命令已在安装 Python 功能时补齐。基础面板用 Go 编写，站点证书在小板上管理。已为 Caddy 安装专用 CA 文件。使用私有 frps CA 时显式提供 CA 文件。
 
@@ -182,9 +182,11 @@ systemctl is-active ufi003-panel ufi003-console ufi003-portal
 
 设备离线时曾显示 2024 年。板端 HTTPS 启动脚本会等待 systemd-timesyncd 本次启动的首次同步标记，再执行 Caddy。等待期间 systemd 可能报告服务 active，但尚未有 HTTPS 监听。不会阻塞 USB SSH、面板或配网。若更换时间服务，需同步调整 [启动脚本](../panel/setup/start-https.sh) 和计划任务的同步判断。
 
-### 2　确认云端 frps 和 TCP 443 的使用情况
+### 2　云端 frps 和 Nginx SNI 分流
 
-以下命令只读，在阿里云服务器执行。确认现有 frps 版本、bindPort、认证方式、允许的代理类型、端口白名单及容器端口发布策略。不要公开 token、私钥或整份配置文件。若 frps 在容器里，需同时检查宿主机的端口映射。
+本次云端 frps 为 0.71.1，控制端口 7000，`proxyBindAddr` 为 `127.0.0.1`。公网 443 原来由 Nginx 服务多个域名，因此没有让 frps 抢占 443。Nginx stream 在公网 443 读取 TLS SNI：`ufi003.mitoto.cn` 转到 frps 回环 `17443`，其他站点转回 Nginx 的 `127.0.0.1:8443`。FRPS vhost 端口由 `proxyBindAddr` 限制在回环，不需要新增公网端口。
+
+Nginx 转发时发送 PROXY protocol。回环 HTTPS server 只信任来自 `127.0.0.1` 的 PROXY header，保留既有站点的访问日志和按客户端 IP 限流。本站分流另经过 `127.0.0.1:17444`，该入口去掉 PROXY header 后再把 TLS 原样送给 frps，确保 Caddy 能完成 TLS-ALPN-01。
 
 ```bash
 sudo ss -lntp 'sport = :443'
@@ -194,14 +196,16 @@ frps -v
 
 | 现状 | 板上向导选项 | 云端条件 |
 | --- | --- | --- |
-| 公网 443 空闲，准备供本板独占 | `tcp`，优先采用 | frps 能绑定并允许转发 443。若使用 allowPorts，合并放行 443，保留原有端口。bindPort 不能同时独占这个端口 |
-| 已有 frps 的 HTTPS 虚拟主机使用 443 | `sni` | 使用已有 `vhostHTTPSPort = 443`，由 frps 按 TLS SNI 将本域名送到板端。确认该域名未被其他代理占用 |
-| 443 已由其他网站或反向代理占用 | 暂不启用 | 保留现有服务。若不能让 frps 接管 443，可用独立公网 IP 或独立主机。仅改 DNS 不会释放端口 |
+| 公网 443 空闲，准备供本板独占 | `tcp` | frps 能绑定并允许转发 443；只适用于 443 可由 frps 独占的服务器 |
+| Nginx stream 支持 `ssl_preread`，443 已服务其他域名 | `sni` | 用 SNI 分流给现有网站和 frps。frps vhost 可监听回环高端口 |
+| 443 已被占用且没有 SNI 透传能力 | 暂不启用 | 保留现有服务，评估独立公网 IP 或主机；仅改 DNS 不会释放端口 |
 | 443 只是 frps 控制入口 | 先确认已有配置 | 核对该版本是否已配置 HTTPS 虚拟主机多路复用，不能直接再绑定一个 TCP 443 |
 
-专用 TCP 模式不需要启用 frps 的 HTTP 或 HTTPS 虚拟主机。SNI 模式需要 frps 在公网 443 接收并透传 TLS。云端程序如果只能监听高端口，可以保留公网 443，再通过云网络或容器把流量映射到对应的内部监听端口，届时需使配置中的端口与实际监听匹配。当前向导的 tcp 模式固定请求 443。
+本站使用 SNI 模式。Nginx 的 `ssl_preread` 不终止本站 TLS，只按 ClientHello 中的域名把连接送给 frps；Caddy 仍在板上完成 HTTPS。其他网站的 TLS 由同一台 Nginx 在回环 `8443` 终止。
 
-检查阿里云安全组和主机防火墙。保持原 frps 入口的访问策略，为本站放通 TCP 443。TLS-ALPN-01 依赖来自证书机构的 443 请求。中间设备不应提前解密 TLS、替换证书或丢弃 `acme-tls/1`。本方案未启用 DNS-01，不需要保存阿里云 DNS API 密钥。
+FRPS 控制连接使用 `mitoto.cn` 的公开证书，板端以 `/usr/local/lib/ufi003-panel/cacert.pem` 校验它。证书由 Certbot 管理；`/etc/letsencrypt/renewal-hooks/deploy/ufi003-frps.sh` 在该证书续期后重启 frps，使新证书生效。板端连接 `mitoto.cn:7000`，Nginx/FRPS 的本站 SNI 端口为回环 `17443`。
+
+域名 A 记录 `ufi003.mitoto.cn` 指向 `47.97.193.62`，未配置 AAAA。公网 DNS 查询与板端查询均返回该 A 记录。当前 Ubuntu 上的 Mihomo 可能把域名显示为 `198.18.0.x` fake-IP；这不是权威 DNS 记录。TLS-ALPN-01 依赖来自证书机构的 TCP 443 请求，中间设备必须原样透传 TLS。未使用 DNS-01，也未保存阿里云 DNS API 密钥。
 
 ### 3　配置域名
 
@@ -225,11 +229,11 @@ bash tunnel.sh --example sni
 sudo ./tunnel.sh board
 ```
 
-1. 选择 `tcp` 或 `sni`，输入真实 frps 地址和控制端口。地址不含协议或路径。端口取自现有 frps 配置。
+1. 选择 `sni`，输入 `mitoto.cn` 和控制端口 `7000`。使用域名是为了验证 frps 控制连接的 TLS 证书名称。
 2. 隐藏输入 frps 的 token。向导支持 token 模式，暂不支持含空白或单引号的 token。若云端使用 OIDC、双向证书或特殊传输参数，需要先适配。不要改动已有 frps 的认证机制来迁就客户端。
-3. 建议指定可信 frps CA 的 PEM 文件，服务器地址需与其证书匹配。留空表示仅加密、不验证 frps 身份，向导需要单独确认。frps 自身的 TLS、浏览器看到的站点证书、Caddy 联系 ACME 服务所需的根证书是三个不同用途。
+3. 指定可信 frps CA 的 PEM 文件。当前 frps 使用 `mitoto.cn` 的有效公开证书，板端使用专用 CA bundle 校验证书名。frps 控制连接 TLS、浏览器访问本站的 Caddy 证书和 Caddy 联系 ACME 服务所需的根证书分别承担不同用途。
 4. 向导先验证配置。确认口令已更换、DNS 与公网路由就绪后输入 `ENABLE`。它会写入 `/etc/ufi003-tunnel/frpc.toml` 和激活标记 `board-https`，启用并重启 ufi003-frpc。systemd 会同时拉起 ufi003-caddy。Caddy 单元是 static，跟随 frpc 启停，不用单独 enable。
-5. 观察日志，确认 frpc 代理注册成功、系统已校时、Caddy 开始监听并完成签发。配置校验成功不能证明云端允许代理或证书可以签发。
+5. 本次实测 frpc 登录和代理注册成功，Caddy 完成 TLS-ALPN-01 证书签发。配置校验成功本身不能证明云端允许代理或证书可以签发。
 
 ```bash
 sudo systemctl status ufi003-frpc ufi003-caddy --no-pager
@@ -244,6 +248,7 @@ ps -o comm,rss -C caddy,frpc,ufi003-panel
 - Caddy 在板上自动申请和续签证书。专用账号为 ufi-caddy。证书、账户及私钥保存在板上 `/var/lib/ufi003-caddy/data/caddy/`，目录需持久化，禁止提交到仓库。自动续签需要板子在续签窗口内开机、时间正确、能访问 ACME 服务且公网 443 可到达。长期断电期间无法续签。
 - Caddy 单独使用 `/usr/local/lib/ufi003-panel/cacert.pem` 作为信任根，来自 [curl CA Extract](https://curl.se/docs/caextract.html) 的 Mozilla CA 列表。未修改全局信任库。维护时应核对并更新 package.py 中的版本和摘要，再重新打包升级。
 - 通过 systemd 设置 Caddy 和 frpc 各自的 `GOMEMLIMIT=32MiB`、`GOMAXPROCS=2`。Go 内存目标不等于进程 RSS 硬上限。板内短时测试 Caddy RSS 约 44 MiB，frpc 约 14 MiB，Go 面板约 12 MiB。317 MiB 设备还需观察长期运行、真实签发和多终端并发。没有改动 ZRAM 或交换区。
+- 本次公开入口只需要 TCP 443；现有 frps 控制端口 7000 沿用原安全组策略。回环端口 17443 和 17444 不应加入公网安全组。
 - 从 Ubuntu 或手机移动数据访问域名，确认受信任证书、登录、CPU 曲线、任务列表和 WebSocket 终端。输入 `uname -m`、`exit`。面板退出后旧会话应失效。匿名访问状态接口应返回 401。下列命令应在外部有网络的客户端执行，不使用跳过证书检查的参数。
 
 ```bash
@@ -261,7 +266,18 @@ sudo systemctl stop ufi003-caddy
 systemctl is-active ufi003-portal ufi003-panel ufi003-console
 ```
 
-上述操作保留本地面板和 USB 维护，不删除证书、任务或凭据。重新启用已验证过的配置可运行 `sudo systemctl enable --now ufi003-frpc`。若要停用本地管理，另行执行 `sudo systemctl disable --now ufi003-panel` 和 `sudo systemctl stop ufi003-console`。不要停掉其他设备共享的 frps。旧版如已安装云端访问者或专用反代，请先确认具体用途再退役。本次未对云端执行任何操作。
+上述操作保留本地面板和 USB 维护，不删除证书、任务或凭据。重新启用已验证过的配置可运行 `sudo systemctl enable --now ufi003-frpc`。若要停用本地管理，另行执行 `sudo systemctl disable --now ufi003-panel` 和 `sudo systemctl stop ufi003-console`。
+
+本次云端原配置备份在 `/root/ufi003-edge-backup-20261229-181247/before.tar.gz`。完整恢复会覆盖备份时的 Nginx 和 frps 配置；若其后改过其他网站，先手工合并，不要直接覆盖。确认需要恢复后，在云端执行：
+
+```bash
+rm -f /etc/nginx/stream.d/ufi003-sni.conf
+tar -xzf /root/ufi003-edge-backup-20261229-181247/before.tar.gz -C /
+rm -f /etc/letsencrypt/renewal-hooks/deploy/ufi003-frps.sh
+nginx -t
+systemctl restart nginx frps
+systemctl is-active nginx frps
+```
 
 
 ## 从源码重建离线包
@@ -330,20 +346,10 @@ sudo systemctl status ufi003-panel ufi003-console
 
 ### 管理密钥轮换
 
-仅在可信 USB 登录会话中执行。该操作会使旧面板会话失效，与 SSH 登录密码互相独立。
+在可信 USB 登录会话中执行 `sudo /usr/local/lib/ufi003-panel/set-admin-key.sh`。面板接受 12–128 个字节的管理密钥，建议使用随机且唯一的长密码。网页面板和终端分别验证凭据；轮换管理密钥只会更新网页面板登录，不会修改 SSH 账号密码。该操作会使旧面板会话失效。
 
 ```bash
-sudo bash -euo pipefail <<'ROTATE'
-umask 077
-cd /etc/ufi003-panel
-/usr/local/lib/ufi003-panel/ufi003-panel -keygen > admin.key.new
-tr -d '\n' < admin.key.new | sha256sum | cut -d' ' -f1 > key.sha256.new
-chgrp ufi-panel key.sha256.new
-chmod 640 key.sha256.new
-mv admin.key.new admin.key
-mv key.sha256.new key.sha256
-systemctl restart ufi003-panel
-ROTATE
+sudo /usr/local/lib/ufi003-panel/set-admin-key.sh
 ```
 
-重新打开 USB 工具获取新密钥。不要在公共 Issue、提交记录、实机截图或测试日志中发布管理密钥、token、SSH 口令或证书私钥。
+用新管理密钥登录面板。不要在公共 Issue、提交记录、实机截图或测试日志中发布管理密钥、token、SSH 口令或证书私钥。
