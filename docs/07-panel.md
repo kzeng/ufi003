@@ -18,7 +18,7 @@
 
 实机为 Debian 12 bookworm、ARM64、内核 6.6.0-msm8916，4 核 Cortex-A53，约 317 MiB 内存，根分区约 5.8 GiB。上线后空闲观测约有 197 MiB 可用内存；Caddy、frpc 和面板 RSS 分别约 47、19 和 12 MiB。会上报 modem、camera、gpu、cpu2-3 和 cpu0-1 五个传感器读数，板图显示其中最高值。温度名称来自内核，不据此认定板上有摄像头。进程总数包含内核线程，表格显示有常驻内存的进程，按 RSS 降序排列。进程参数可能含敏感信息，页面不显示命令行。
 
-现场已有 systemd、SSH 客户端与服务端、sudo、Bash、tar、sha256sum、useradd、visudo 和时区数据。实测面板空闲时约占 8–11 MiB RSS，空闲 ttyd 约 1 MiB。此时 frpc 未常驻，实际联网内存开销仍需观察。原镜像缺失的 CA 证书包、Python 3 和 OpenSSL 命令已在安装 Python 功能时补齐。基础面板用 Go 编写，站点证书在小板上管理。已为 Caddy 安装专用 CA 文件。使用私有 frps CA 时显式提供 CA 文件。
+现场已有 systemd、SSH 客户端与服务端、sudo、Bash、tar、sha256sum、useradd、visudo 和时区数据。实测面板空闲时约占 8–11 MiB RSS，空闲 ttyd 约 1 MiB。这组数据采集于启用公网隧道之前，联网后的长期内存开销仍需观察。原镜像缺失的 CA 证书包、Python 3 和 OpenSSL 命令已在安装 Python 功能时补齐。基础面板用 Go 编写，站点证书在小板上管理。已为 Caddy 安装专用 CA 文件。使用私有 frps CA 时显式提供 CA 文件。
 
 ## 现在就能通过 USB 使用
 
@@ -137,13 +137,13 @@ sudo rm -f /etc/sudoers.d/ufi003-python
 
 ## 公网架构与端口
 
-**阿里云只负责 frps 转发。** 板端 frpc 发起出站连接，Caddy 在 UFI003 上接收原始 TLS 连接、管理证书，并将 HTTP 和 WebSocket 转给 Go 面板。板上私钥不上传。云端不运行本项目的 Caddy、Nginx 或第二个 frpc。此版本取代旧的 STCP 访问者方案，旧的云端压缩包不再使用。
+**阿里云复用现有 Nginx 和 frps。** Nginx 按域名分流，frps 把本站连接交给板端 frpc。Caddy 在 UFI003 上管理站点证书、终止 TLS，并将 HTTP 和 WebSocket 转给 Go 面板。板上私钥不上传。详见 [第 08 章　SNI 分流与 FRP 内网穿透原理](08-tunnel.md)。
 
 ```text
 手机或电脑浏览器  https://ufi003.mitoto.cn/
              │ HTTPS / WSS，公网 TCP 443
              ▼
-阿里云       现有 frps ──────────────┐
+阿里云       Nginx 443 → 17444 → frps 17443
                                    │ FRP 隧道，板子主动连入
 UFI003                             ▼
              frpc → 127.0.0.1:18443  Caddy（TLS 在这里终止）
@@ -154,7 +154,8 @@ UFI003                             ▼
 
 | 地址或端口 | 作用 |
 | --- | --- |
-| 云端 frps 的 bindPort | 板端 frpc 连接使用，需与原服务器的认证及传输方式匹配 |
+| 云端 frps 的 bindPort 7000 | 板端 frpc 主动连接此端口，进行认证、注册并建立 FRP 通道 |
+| 云端 127.0.0.1:17444 → 127.0.0.1:17443 | Nginx 消费 PROXY 头后，把原始 TLS 数据交给 frps 的 HTTPS 虚拟主机入口 |
 | 云端 TCP 443 | 本站唯一需要的公网 Web 入口。原样传递 TLS，包括证书验证请求 |
 | 板端 127.0.0.1:18443 | Caddy 只绑定回环地址，使用较高端口，无需 root 或低端口绑定能力 |
 | 板端 127.0.0.1:18081 | Go 仅在本机提供 HTTP，供 Caddy 和 USB SSH 转发使用 |
@@ -311,13 +312,13 @@ python3 -B package.py board --download
 
 | 产物 | 来源与作用 |
 | --- | --- |
-| dist/UFI003-Management.zip | 电脑上解压，内含本手册、USB 入口、面板源码与板端安装归档。云端只沿用 frps |
+| dist/UFI003-Management.zip | 电脑上解压，内含第 07、08 章、USB 入口、面板源码与板端安装归档。云端复用 Nginx 和 frps |
 | dist/ufi003-board-arm64.tar.gz | 本项目的 Go 服务、板端安装脚本、systemd 单元、ttyd、frpc、Caddy 和专用根证书文件 |
 | dist/cache、dist/downloads、dist/parts | 第三方缓存和下载中间文件，均不入库。用 package.py --download 可重新取得依赖 |
 | dist/ufi003-python-bookworm-arm64.tar.gz | 独立的 Python 离线包，按本章重建与恢复步骤获取。dist/debian 是本地下载缓存 |
 | dist/ui-test | 实机测试期间的本地自动化工作区和截图，不属于运行依赖。可按本章验收步骤在真实浏览器复核 |
 
-依赖版本固定为 [frp 0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)、[ttyd 1.7.7](https://github.com/tsl0922/ttyd/releases/tag/1.7.7) 和 [Caddy 2.11.9](https://github.com/caddyserver/caddy/releases/tag/v2.11.9)。包中 frpc 版本是离线准备时选定的版本，已有 frps 的版本仍需确认。归档适合本机部署，公开仓库只收源码和下载脚本。再分发二进制前核对各上游项目的许可和相应源码义务。
+依赖版本固定为 [frp 0.72.1](https://github.com/fatedier/frp/releases/tag/v0.72.1)、[ttyd 1.7.7](https://github.com/tsl0922/ttyd/releases/tag/1.7.7) 和 [Caddy 2.11.9](https://github.com/caddyserver/caddy/releases/tag/v2.11.9)。本次部署使用板端 frpc 0.72.1 和云端 frps 0.71.1。归档适合本机部署，公开仓库只收源码和下载脚本。再分发二进制前核对各上游项目的许可和相应源码义务。
 
 ### 新板安装或升级
 

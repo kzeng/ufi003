@@ -35,11 +35,11 @@
 5. 公网地址 **https://ufi003.mitoto.cn/** 已上线。浏览器 TLS 由 UFI003 上的 Caddy 终止，阿里云 Nginx 按 SNI 把本站透传给 frps，再由板端 frpc 转到 Caddy。Caddy 已签发受信任证书，管理服务仍只监听本机。
 
 ```text
-浏览器 → 阿里云 Nginx SNI（TCP 443）→ frps（回环 17443）→ 板端 frpc
-                                                       └→ Caddy（127.0.0.1:18443）→ Go 面板（127.0.0.1:18081）
+浏览器 → 阿里云 Nginx（443 → 17444）→ frps（17443）⇄ FRP 工作通道 ⇄ 板端 frpc
+板端 frpc → Caddy（127.0.0.1:18443）→ Go 面板（127.0.0.1:18081）
 ```
 
-公网只需开放 TCP 443；frps 控制端口 7000 沿用现有策略，HTTPS vhost 17443 只监听云机回环地址。访问时写完整的 HTTPS 地址。详见 [板端 HTTPS 部署和回退](docs/07-panel.md)。
+浏览器访问公网 TCP 443。板端 frpc 主动连接云端 7000，云端 17444 和 17443 仅监听回环地址。详见 [HTTPS 部署和回退](docs/07-panel.md) 与 [SNI 分流和 FRP 工作原理](docs/08-tunnel.md)。
 
 原有 `http://192.168.4.1/` 仅用于配网。请勿将它或 SSH 的 22 端口直接映射到公网。
 
@@ -57,6 +57,8 @@
 | 希望板子独立上电，用手机配置路由器或手机热点 | [05　自动配网、指示灯、部署与实测步骤](docs/05-portal.md) |
 | 只想使用原来的 USB 工具配置 WiFi | [03　家庭 WiFi、USB 维护和独立供电验收](docs/03-network.md) |
 | 想了解各目录能否公开、去哪里拿工具和驱动 | [06　仓库边界与离线资料索引](docs/06-repository.md) |
+| 需要部署、升级或回退管理面板和公网 HTTPS | [07　管理面板、SSH 终端和 HTTPS](docs/07-panel.md) |
+| 想弄清 Nginx 如何分流、frps 如何把请求送回家里的板子 | [08　SNI 分流与 FRP 内网穿透原理](docs/08-tunnel.md) |
 | 手里只有一块板，想先判断模式和启动问题 | [01　USB 识别、备份、分区与启动修复](docs/01-bringup.md) |
 | 需要改密码、看资源、判断是否要扩容或试验 ZRAM | [02　登录、容量、内存和日常维护](docs/02-system.md) |
 | 遇到故障、需要复核备份或交接项目 | [04　故障速查、备份管理与交接](docs/04-reference.md) |

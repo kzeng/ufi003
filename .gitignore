@@ -55,6 +55,7 @@ __pycache__/
 # Reproducibility metadata only. Keep third-party binaries & device data local.
 !/docs/06-repository.md
 !/docs/07-panel.md
+!/docs/08-tunnel.md
 !/docs/partition-map.csv
 !/UFI003_MB_V02/
 /UFI003_MB_V02/*

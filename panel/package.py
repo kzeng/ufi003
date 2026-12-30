@@ -49,6 +49,7 @@ def pack(name,files):
   guide=guide.replace('('+link+')','(https://github.com/kzeng/ufi003/blob/main/docs/'+link+')')
  guide=guide.replace('(../README.md)','(https://github.com/kzeng/ufi003)')
  entries={'docs/07-panel.md':guide.encode(),'panel/dist/'+out.name:out.read_bytes()}
+ entries['docs/08-tunnel.md']=(ROOT.parent/'docs/08-tunnel.md').read_bytes()
  sources=['Open-USB.cmd','usb.py','package.py','go.mod','main.go','main_test.go','stats.go','tasks.go','scripts.go','scripts_test.go',
           'web/index.html','web/app.js','web/style.css']+['setup/'+n for n in files]
  for path in sources:entries['panel/'+path]=(ROOT/path).read_bytes()
