@@ -71,6 +71,40 @@ sudo cat /etc/ufi003-panel/admin.key
 | 资源 | 同时 1 个脚本，内存上限 80 MiB，CPU 最多一个核心的算力，最多 12 个进程或线程。每个文件写入上限 1 MiB，包含日志和数据文件。不能限制文件总数，需关注磁盘余量 |
 | 输出 | `/run/ufi003-python/output.log`，合并标准输出和错误。每次启动截断，重启清空。页面取末尾 24 KiB。大量打印可能触发文件限制，删除脚本后日志文件仍可能保留至下次运行或重启 |
 
+### 通过 SSH 查看已保存的脚本
+
+例如，在网页里保存 `hello.py` 后，面板把文件名写入 `scripts.json` 中对应条目的 `Name`，把源码写入 `Code`。只有启动运行时，面板才把选中的源码写到 `current.py`，下一次运行会替换这份副本。若已保存新版本但还没运行，两个位置的代码可能不同。
+
+以下只读命令可在 USB SSH 或面板终端中运行。第一条列出脚本名称、ID 和版本，第二条按文件名查看指定脚本的已保存源码。把 `hello.py` 换成自己的脚本名。
+
+```bash
+sudo python3 -I -c 'import json
+for s in json.load(open("/var/lib/ufi003-panel/scripts.json"))["Items"] or []:
+    print(s["Name"], s["ID"], s["Revision"])'
+
+sudo python3 -I -c 'import json, sys
+items = json.load(open("/var/lib/ufi003-panel/scripts.json"))["Items"] or []
+s = next((x for x in items if x["Name"] == sys.argv[1]), None)
+if s is None:
+    sys.exit("未找到指定脚本")
+print(s["Code"], end="")' 'hello.py'
+```
+
+首次保存前，脚本库文件可能尚未创建。尚未运行过脚本或删除了最近运行的脚本时，运行副本也可能不存在。按需查看以下内容，注意完整脚本库会输出所有源码。
+
+```bash
+# 格式化查看完整脚本库和调度信息
+sudo python3 -I -m json.tool /var/lib/ufi003-panel/scripts.json
+# 查看运行副本
+sudo cat /var/lib/ufi003-scripts/current.py
+# 查看用相对路径写入的文件
+sudo ls -lah /var/lib/ufi003-python/
+```
+
+**备份全部源码和脚本计划时，应保存 `scripts.json`。** 脚本自行生成的数据需要另外备份。只取一个脚本时可直接用面板的“下载”。修改源码请在面板中保存，手工修改 `current.py` 不会更新脚本库。每个脚本独立保存为 `.py` 文件的设想尚在讨论中，见第 09 章第 5 节。
+
+### 检查环境和管理依赖
+
 通过面板的 **打开终端** 登录后检查环境。`pip` 在虚拟环境内，无需给系统 Python 全局安装 pip。
 
 ```bash
