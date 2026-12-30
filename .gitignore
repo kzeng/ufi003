@@ -1,95 +1,104 @@
-# Publish only the source and documentation listed here.
+# Keep the workspace root opt-in.
 # The workspace also contains entire eMMC images, account recovery data,
 # other device photos, drivers, firmware, logs and bundles with a local SSH pin.
 /*
 !/.gitignore
 !/.gitattributes
 !/README.md
+
+# Source trees: include new files and subdirectories by default.
+!/panel/
+!/portal/
 !/UFI003-WiFi/
 
-/UFI003-WiFi/*
-!/UFI003-WiFi/README.md
-!/UFI003-WiFi/README-Ubuntu.md
-!/UFI003-WiFi/Setup-WiFi.cmd
-!/UFI003-WiFi/wifi.sh
-!/UFI003-WiFi/ufi003.py
-!/UFI003-WiFi/test_ufi003.py
+# Builds, bundled dependencies, caches and local test output.
+dist/
+build/
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+/panel/panel
+/panel/ufi003-panel
+/portal/portal
+/portal/ufi003-portal
+*.test
+*.exe
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.deb
+*.img
+*.img.gz
+*.bin
+*.log
+*.bak
+*.tmp
+*.db
+*.sqlite*
+screenshots/
+test-results/
 
-# Keep host bindings and any future local credentials out of source control.
+# Host bindings, local secrets, device configuration and panel state.
 known_hosts*
+authorized_keys
+id_rsa*
+id_ed25519*
+ssh_host_*_key*
+*.key
+*.pem
+*.p12
+*.pfx
 *.dpapi
 *.nmconnection
 .env*
-__pycache__/
+.ssh/
+secrets/
+credentials.json
+secrets.json
+*.local.json
+*.local.toml
+*.local.yaml
+*.local.yml
+frpc.toml
+frps.toml
+key.sha256
+ssh_hosts
+scripts.json
+tasks.json
+current.py
+LOCAL-NOTES.md
+backup/
+backups/
+backup-UFI003-*/
 
+# Review documentation and device metadata individually.
 !/docs/
 /docs/*
 !/docs/01-bringup.md
 !/docs/02-system.md
 !/docs/03-network.md
 !/docs/04-reference.md
-
-# On-board provisioning service, phone UI, tests, installer and documentation.
 !/docs/05-portal.md
-!/portal/
-/portal/*
-!/portal/*.go
-!/portal/go.mod
-!/portal/ufi003-portal.service
-!/portal/Install-Windows.cmd
-!/portal/manage.sh
-!/portal/deploy.py
-!/portal/package.py
-!/portal/web/
-/portal/web/*
-!/portal/web/index.html
-!/portal/web/app.js
-!/portal/web/style.css
-!/portal/web_test.js
-
-# Original board photographs used in README.
-!/1.jpg
-!/2.jpg
-!/3.jpg
-
-# Reproducibility metadata only. Keep third-party binaries & device data local.
 !/docs/06-repository.md
 !/docs/07-panel.md
 !/docs/08-tunnel.md
 !/docs/09-roadmap.md
 !/docs/10-scheduler.md
 !/docs/partition-map.csv
+
+# Board photographs used in README.
+!/1.jpg
+!/2.jpg
+!/3.jpg
+
+# Reproducibility metadata only. Keep third-party binaries & device data local.
 !/UFI003_MB_V02/
 /UFI003_MB_V02/*
 !/UFI003_MB_V02/SOURCES.tsv
+!/UFI003_MB_V02/materials.py
 !/Qualcomm-QDLoader-9008-2.1.1.0/
 /Qualcomm-QDLoader-9008-2.1.1.0/*
 !/Qualcomm-QDLoader-9008-2.1.1.0/SHA256SUMS.txt
-!/UFI003_MB_V02/materials.py
-
-# Panel source only. No release archives, host pins, tokens or runtime data.
-!/panel/
-/panel/*
-!/panel/go.mod
-!/panel/*.go
-!/panel/package.py
-!/panel/usb.py
-!/panel/Open-USB.cmd
-!/panel/web/
-/panel/web/*
-!/panel/web/index.html
-!/panel/web/style.css
-!/panel/web/app.js
-!/panel/setup/
-/panel/setup/*
-!/panel/setup/install.sh
-!/panel/setup/tunnel.sh
-!/panel/setup/start-https.sh
-!/panel/setup/set-admin-key.sh
-!/panel/setup/ufi003-panel.service
-!/panel/setup/ufi003-console.service
-!/panel/setup/ufi003-frpc.service
-!/panel/setup/ufi003-caddy.service
-!/panel/setup/Caddyfile
-!/panel/setup/python.sh
-!/panel/setup/ufi003-python.service

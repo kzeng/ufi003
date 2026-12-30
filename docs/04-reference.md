@@ -88,7 +88,7 @@ Write-Output "Verified $checked files"
 
 ## 4. 发布到公开仓库之前
 
-本项目把整机备份和源码放在同一个本地工作目录。根目录 .gitignore 采用白名单，新文件默认不提交。增加公共源码或说明后，要先显式调整白名单，再检查暂存内容。
+本项目把整机备份和源码放在同一个本地工作目录。根目录、文档和硬件资料采用白名单。`panel/`、`portal/`、`UFI003-WiFi/` 下的新增源码默认可被 Git 发现。提交前检查新增文件及暂存内容，详见[第 06 章](06-repository.md)。
 
 ```bash
 git status --short --untracked-files=all
